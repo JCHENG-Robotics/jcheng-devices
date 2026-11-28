@@ -1,0 +1,65 @@
+schema_version: 1
+kind: device-profile
+id: agilex.agx-gripper
+display_name: AgileX AGX Gripper
+category: end_effector
+status: candidate
+data_status: partial
+description: >
+  Two-finger parallel gripper offered as an optional PiPER X accessory and
+  driven over the arm's end-effector CAN port. The facts below come from the
+  official PiPER X user manual V1.1.0, the official `agx_gripper` URDF and the
+  official pyAgxArm gripper API. No gripper hardware is present in this
+  workspace and no value was measured locally.
+profile_version: "0.1.0"
+vendor:
+  name: AgileX
+  product: AGX Gripper
+  url: "https://kb.agilex.ai/s/agx-robot-arm-products-cn-en/p/pWVjLJsYc0"
+  source: >-
+    AgileX PiPER X user manual V1.1.0 §1.2 "两指夹爪（选配）" and §2.4.2,
+    the official agx_arm_urdf@680fa925cd00db7e2628563d2edc5540963045de
+    `agx_gripper` URDF, the official agx_arm_ros@747d0722 gripper joint
+    contract and the pyAgxArm@d90e234b AgxGripper API, read on 2026-11-28.
+  verification: unverified
+verification:
+  status: unverified
+  evidence:
+    - "https://kb.agilex.ai/s/agx-robot-arm-products-cn-en/p/pWVjLJsYc0"
+    - "https://github.com/agilexrobotics/agx_arm_urdf/blob/680fa925cd00db7e2628563d2edc5540963045de/agx_gripper/urdf/agx_gripper_description.urdf"
+    - "https://github.com/agilexrobotics/agx_arm_ros/blob/747d0722074d4cebc095d8d44f3ef68d2023ba6f/README.md"
+    - "https://github.com/agilexrobotics/pyAgxArm/blob/d90e234ba8e408cfa964b38aa9120b3131fc9f85/docs/effector/agx_gripper/agx_gripper_api.md"
+  date: "2026-11-28"
+  notes: >
+    Vendor-published: 0–100 mm opening, 40 N rated and 50 N maximum gripping
+    force, ±0.5 mm accuracy, 500 g, DC 24 V (max ≤50 W, typical ≤30 W), CAN,
+    rubber contact faces and flange mounting. The official URDF declares one
+    `gripper` prismatic joint over 0…0.1 m with two mimic finger joints; the
+    official ROS driver exposes only the `gripper` joint, in metres, with
+    `effort` used as force in N. pyAgxArm reports gripping force in N with a
+    documented feedback range of [0.0, 3.0] N, which does not reconcile with
+    the manual's 40 N rated / 50 N maximum force. The force scale and its wire
+    unit are unresolved and must be checked on a unit. No gripper was measured.
+hardware:
+  interfaces:
+    - "CAN through the PiPER X end-effector XT30 2+2 port (24 V, 2 A max)"
+    - "Flange mount to the arm's link6/flange; M3×14 mounting screws (manual §2.4.2)"
+  power: "DC 24 V from the arm end-effector port; max ≤50 W, typical ≤30 W (vendor-published)"
+end_effector:
+  kind: parallel_gripper
+  stroke_mm: 100.0
+  source: "PiPER X manual V1.1.0 §1.2 (0–100 mm) and agx_gripper URDF 0…0.1 m prismatic `gripper` joint."
+  verified: false
+capabilities:
+  - end_effector.position_control
+notes: >
+  The gripper is an optional PiPER X accessory, not part of the arm profile.
+  The official ROS 2 driver integrates it as `effector_type:=agx_gripper`;
+  `/control/joint_states` carries the `gripper` joint in metres and
+  `/feedback/gripper_status` reports the driver and homing flags. The CAN
+  protocol uses command `0x159` and feedback `0x2A8`, with stroke in
+  0.001 mm and torque in 0.001 units. The URDF's `velocity="3"` and
+  `effort="10"` are model values, not measured limits; the manual's 40 N/50 N
+  figures and the SDK's [0, 3] N feedback range conflict. No force
+  calibration, repeatability under load or durability data is recorded. This profile is descriptive only; `jcheng-system` remains the
+  runtime authority for any gripper command and limit.

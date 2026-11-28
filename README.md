@@ -26,9 +26,10 @@ runtime graph, commands motion or bypasses `jcheng-system`.
 
 What v0.1.0 provides:
 
-- A device registry with six profiles: the ArmPi Ultra arm, gripper and
-  chassis, the front D435i camera, the planned M10 LiDAR and the PiPER X
-  candidate.
+- A device registry with ten profiles: the ArmPi Ultra arm, gripper and
+  chassis, the front D435i camera, the planned M10 LiDAR, the PiPER X
+  candidate with its optional AGX gripper, and the AR5 family with the AR5L
+  and AR5R units.
 - Seven device capability profiles covering arm position control and feedback,
   gripper position control, chassis velocity intent, and RGB, depth and laser
   scan streams.
@@ -66,7 +67,7 @@ jcheng-devices/
 ├── SCHEMA_OWNERSHIP.md        # schema owner, status, consumers, promotion triggers
 ├── registry/
 │   ├── registry.yaml          # explicit index
-│   ├── devices/               # nine device profiles
+│   ├── devices/               # ten device profiles
 │   └── capabilities/          # seven capability profiles
 ├── src/jcheng_devices/
 │   ├── schemas/               # device-profile.v1, capability-profile.v1

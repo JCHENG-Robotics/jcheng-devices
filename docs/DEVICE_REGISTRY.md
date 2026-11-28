@@ -24,7 +24,8 @@ Examples:
 | `hiwonder.armpi-ultra-gripper` | the gripper bundled with that arm |
 | `intel.realsense-d435i` | Intel RealSense D435i |
 | `lslidar.m10` | LSLIDAR M10 |
-| `agilex.piper-x` | AgileX PiPER X |
+| `agilex.piper-x` | AgileX PiPER X arm |
+| `agilex.agx-gripper` | the optional AGX two-finger gripper for that arm |
 
 The file name must equal the id: `registry/devices/<id>.yaml`. Capability ids
 use `<domain>.<capability>`, for example `arm.position_control`, and live in
@@ -37,9 +38,9 @@ device id for a capability, fails validation.
 
 | Category | Meaning | Populated in v0.1.0 |
 |---|---|---|
-| `arm` | serial manipulator | ArmPi Ultra, PiPER X |
+| `arm` | serial manipulator | ArmPi Ultra, PiPER X, AR5 family (AR5L/AR5R) |
 | `mobile_base` | wheeled or tracked base | ArmPi Ultra chassis |
-| `end_effector` | gripper or tool | ArmPi Ultra gripper |
+| `end_effector` | gripper or tool | ArmPi Ultra gripper, AGX Gripper |
 | `sensor` | camera, LiDAR, IMU, force sensor | D435i, M10 |
 | `teleop_device` | operator input device | reserved, no profile |
 

@@ -1,8 +1,9 @@
 """Fact checks for the reference and candidate devices.
 
-These tests pin the facts that were actually read from the workspace. They do
-not upgrade any verification status: the ArmPi Ultra profile remains
-partially verified and the PiPER X profile remains unverified.
+These tests pin the facts that were actually read from the workspace and from
+the cited official device sources. They do not upgrade any verification
+status: the ArmPi Ultra profile remains partially verified and the PiPER X,
+AGX Gripper, AR5 family and AR5L/AR5R profiles remain unverified.
 """
 
 from __future__ import annotations
@@ -66,11 +67,19 @@ def test_armpi_profile_defers_runtime_authority_to_the_system_profile():
     )
 
 
-def test_piper_profile_cites_the_simulation_only_system_profile():
+def test_piper_profile_cites_the_official_sources():
     profile = _profile("agilex.piper-x")
-    assert "simulation-only" in profile["vendor"]["source"].lower()
-    for joint in profile["kinematics"]["joints"]:
-        assert "simulation-only robot profile" in joint["source"].lower()
+    assert profile["data_status"] == "partial"
+    assert profile["profile_version"] == "0.2.0"
+    assert "kb.agilex.ai" in profile["vendor"]["source"]
+    assert "agx_arm_urdf" in profile["vendor"]["source"]
+    assert any(
+        "kb.agilex.ai" in link for link in profile["verification"]["evidence"]
+    )
+    assert any(
+        "agx_arm_urdf" in link for link in profile["verification"]["evidence"]
+    )
+    assert "runtime authority" in profile["notes"].lower()
 
 
 def test_armpi_bus_ids_are_recorded_without_a_pulse_contract():
@@ -125,15 +134,54 @@ def test_piper_x_is_a_candidate_with_six_joints():
     profile = _profile("agilex.piper-x")
     assert profile["category"] == "arm"
     assert profile["status"] == "candidate"
+    assert profile["data_status"] == "partial"
     assert profile["verification"]["status"] == "unverified"
-    assert profile["kinematics"]["dof"] == 6
-    assert len(profile["kinematics"]["joints"]) == 6
+    kinematics = profile["kinematics"]
+    assert kinematics["dof"] == 6
+    assert set(kinematics["control_modes"]) == {"position", "mixed"}
     limits = {
         joint["name"]: (joint["limits"]["min_deg"], joint["limits"]["max_deg"])
-        for joint in profile["kinematics"]["joints"]
+        for joint in kinematics["joints"]
     }
-    assert limits["joint1"] == (-150.0, 150.0)
-    assert limits["joint6"] == (-165.0, 165.0)
+    assert limits == {
+        "joint1": (-150.0, 150.0),
+        "joint2": (0.0, 180.0),
+        "joint3": (-170.0, 0.0),
+        "joint4": (-89.0, 89.0),
+        "joint5": (-89.0, 89.0),
+        "joint6": (-165.0, 165.0),
+    }
+    velocities = {
+        joint["name"]: joint["max_velocity_deg_s"]
+        for joint in kinematics["joints"]
+    }
+    assert velocities == {
+        "joint1": 180.0,
+        "joint2": 195.0,
+        "joint3": 180.0,
+        "joint4": 225.0,
+        "joint5": 225.0,
+        "joint6": 225.0,
+    }
+    assert all(joint["verified"] is False for joint in kinematics["joints"])
+    notes = profile["notes"] + profile["verification"]["notes"]
+    assert "\u00b1154" in notes and "\u00b1150" in notes
+    assert "S-V1.8-9" in notes
+    assert "669.59" in kinematics["workspace"]["description"]
+
+
+def test_piper_x_gripper_is_a_separate_end_effector():
+    profile = _profile("agilex.agx-gripper")
+    assert profile["category"] == "end_effector"
+    assert profile["status"] == "candidate"
+    assert profile["data_status"] == "partial"
+    assert profile["verification"]["status"] == "unverified"
+    assert profile["end_effector"]["kind"] == "parallel_gripper"
+    assert profile["end_effector"]["stroke_mm"] == 100.0
+    assert profile["end_effector"]["verified"] is False
+    assert profile["capabilities"] == ["end_effector.position_control"]
+    notes = profile["notes"] + profile["verification"]["notes"]
+    assert "40 N" in notes and "[0.0, 3.0] N" in notes
 
 
 def test_every_reference_device_belongs_to_the_armpi_platform():
@@ -176,14 +224,71 @@ def test_rokae_ar5_records_verified_model_and_vendor_public_facts():
     assert "EtherCAT" in profile["hardware"]["interfaces"][0]
 
 
-def test_rokae_ar5_left_and_right_are_separate_missing_variants():
+def test_rokae_ar5_left_and_right_carry_official_unit_data():
     left = _profile("rokae.ar5l")
     right = _profile("rokae.ar5r")
-    for profile, product in ((left, "AR5L"), (right, "AR5R")):
+    expected_limits = {
+        "joint1": (-178.0, 178.0),
+        "joint2": (-120.0, 120.0),
+        "joint3": (-178.0, 178.0),
+        "joint4": (-60.0, 145.0),
+        "joint5": (-178.0, 178.0),
+        "joint6": (-60.0, 60.0),
+        "joint7": (-60.0, 60.0),
+    }
+    expected_velocity = {
+        "joint1": 175.0,
+        "joint2": 175.0,
+        "joint3": 270.0,
+        "joint4": 300.0,
+        "joint5": 240.0,
+        "joint6": 240.0,
+        "joint7": 240.0,
+    }
+    for profile, product, model in (
+        (left, "AR5L", "AR5-5_07L-W4C4A2"),
+        (right, "AR5R", "AR5-5_07R-W4C4A2"),
+    ):
         assert profile["status"] == "planned"
-        assert profile["data_status"] == "missing"
+        assert profile["data_status"] == "partial"
+        assert profile["profile_version"] == "0.2.0"
         assert profile["vendor"]["product"] == product
-        assert "kinematics" not in profile
-        assert profile["capabilities"] == ["arm.position_control"]
+        assert model in profile["vendor"]["source"]
+        assert "zh-Hans" in profile["vendor"]["url"]
         assert profile["verification"]["status"] == "unverified"
-        assert "docs.rokae.com" in profile["vendor"]["url"]
+        assert any(
+            "RokaeRobot/rokae_ros2" in link
+            for link in profile["verification"]["evidence"]
+        )
+        kinematics = profile["kinematics"]
+        assert kinematics["dof"] == 7
+        joints = kinematics["joints"]
+        assert [joint["name"] for joint in joints] == [
+            f"joint{index}" for index in range(1, 8)
+        ]
+        for joint in joints:
+            assert (
+                joint["limits"]["min_deg"],
+                joint["limits"]["max_deg"],
+            ) == expected_limits[joint["name"]]
+            assert joint["max_velocity_deg_s"] == expected_velocity[joint["name"]]
+            assert joint["verified"] is False
+        assert set(profile["capabilities"]) == {
+            "arm.position_control",
+            "arm.joint_feedback",
+        }
+        notes = profile["notes"] + profile["verification"]["notes"]
+        assert "\u00b190" in notes and "\u00b160" in notes
+
+
+def test_rokae_ar5_left_and_right_share_the_joint_catalog():
+    left_joints = _profile("rokae.ar5l")["kinematics"]["joints"]
+    right_joints = _profile("rokae.ar5r")["kinematics"]["joints"]
+    assert len(left_joints) == len(right_joints)
+    for left_joint, right_joint in zip(left_joints, right_joints):
+        assert left_joint["name"] == right_joint["name"]
+        assert left_joint["limits"] == right_joint["limits"]
+        assert (
+            left_joint["max_velocity_deg_s"]
+            == right_joint["max_velocity_deg_s"]
+        )

@@ -4,85 +4,152 @@ id: agilex.piper-x
 display_name: AgileX PiPER X
 category: arm
 status: candidate
+data_status: partial
 description: >
-  Six-degree-of-freedom lightweight arm evaluated as the second ecosystem
-  device. The joint limits below are copied from the learning adapter profile
-  and have not been measured or checked against a vendor datasheet in this
-  repository.
-profile_version: "0.1.0"
+  Six-axis lightweight arm with a spherical wrist, evaluated as the second
+  ecosystem device. The facts below come from the official AgileX PiPER X user
+  manual V1.1.0, the official product pages, the official CAN protocol manual
+  and the official MIT/LGPL repositories at pinned commits. No PiPER X
+  hardware is present in this workspace, so no value was measured locally and
+  nothing here is a safety envelope.
+profile_version: "0.2.0"
 vendor:
   name: AgileX
   product: PiPER X
+  url: "https://www.agilex.ai/products/piper-x-6-dof-robotic-arm-spherical-wrist"
   source: >-
-    Public vendor repositories (agx_arm_urdf@680fa925, agx_arm_ros@747d0722,
-    pyAgxArm@d90e234b, piper_sdk@b847e539) and the local asset cache
-    provenance/SHA256SUMS; the system robot profile is simulation-only.
+    AgileX official PiPER X user manual V1.1.0 (2026-01-25,
+    https://kb.agilex.ai/s/agx-robot-arm-products-cn-en/p/pWVjLJsYc0), the
+    zh-Hans and English product pages, the official CAN protocol manual
+    "AGX Protocol——Outside" / 2025010
+    (https://kb.agilex.ai/s/agx-old-archive/p/J1x3uzOt4N) and the official
+    repositories agx_arm_urdf@680fa925cd00db7e2628563d2edc5540963045de,
+    agx_arm_ros@747d0722074d4cebc095d8d44f3ef68d2023ba6f,
+    pyAgxArm@d90e234ba8e408cfa964b38aa9120b3131fc9f85 and
+    piper_sdk@b847e5393a7ce6ff8508d713eca7bdd3a42421b4, read on 2026-11-28.
+    No local SDK, control adapter, calibration, URDF asset or measured data.
   verification: unverified
 verification:
   status: unverified
-  evidence: []
-  date: ""
+  evidence:
+    - "https://kb.agilex.ai/s/agx-robot-arm-products-cn-en/p/pWVjLJsYc0"
+    - "https://www.agilex.ai/products/piper-x-6-dof-robotic-arm-spherical-wrist"
+    - "https://global.agilex.ai/products/piper-x-6-dof-robotic-arm-spherical-wrist"
+    - "https://kb.agilex.ai/s/agx-old-archive/p/J1x3uzOt4N"
+    - "https://github.com/agilexrobotics/agx_arm_urdf/tree/680fa925cd00db7e2628563d2edc5540963045de"
+    - "https://github.com/agilexrobotics/agx_arm_ros/tree/747d0722074d4cebc095d8d44f3ef68d2023ba6f"
+    - "https://github.com/agilexrobotics/pyAgxArm/tree/d90e234ba8e408cfa964b38aa9120b3131fc9f85"
+  date: "2026-11-28"
   notes: >
-    The system robot profile is simulation-only and carries no servo IDs,
-    workspace or table plane. No PiPER X hardware is present in this workspace.
-    Joint limits, velocity, payload and bus configuration must be reviewed
-    against the vendor datasheet and the actual unit before the status moves to
-    reference. Public URDF/ROS are MIT; pyAgxArm is LGPL-3.0; piper_sdk is MIT.
-    Local vendor assets stay outside the repository and are not committed.
+    Official manuals, product pages and repositories were read on 2026-11-28;
+    nothing was measured on a physical unit. Two official source families
+    disagree on the joint ranges: the manual and product page publish
+    J1 ±154°, J2 0…195°, J3 -175…0°, J4/J5 ±90°, J6 ±165°; the official URDF
+    and the pyAgxArm limit preset declare J1 ±150°, J2 0…180°, J3 -170…0°,
+    J4/J5 ±89°, J6 ±170°. The joint catalog below records the per-joint
+    intersection, so no entry is wider than either official claim; this is a
+    registration choice, not a measurement or a safety limit. Joint speed
+    records the manual values (the URDF declares 5 rad/s for every joint).
+    Joint directions are also unverified: pyAgxArm documents J4/J5 sign
+    negations that change between firmware S-V1.8-8 and S-V1.8-9. Read the
+    delivered unit's firmware, configured limits and signs before any control
+    use. Public URDF and ROS 2 repositories are MIT; pyAgxArm is LGPL-3.0;
+    piper_sdk is MIT. No vendor file is committed.
 hardware:
   interfaces:
-    - "CAN 1 Mbps (vendor documentation; not verified on hardware)"
+    - "CAN 2.0B standard frame, 1 Mbps (1000K), Motorola/MSB byte order (manual §6; protocol manual)"
+    - "USB-to-CAN adapter included as an official accessory (manual §1.1)"
+    - "DC 24 V supply; do not exceed 26 V; external supply ≥10 A (manual §1.2)"
+    - "End-effector XT30 2+2 port: 24 V, 2 A max, CAN; AgileX devices only (manual §2.1.2)"
+  bus: "CAN 2.0B, 1 Mbps"
+  power: "DC 24 V; max ≤120 W, typical ≤40 W (vendor-published)"
+  notes: >
+    Controller is integrated in the arm base. Protection is IP22 unless a
+    custom rating is ordered; operating range -20…50 °C, 25…85 % RH
+    non-condensing, noise <60 dB (manual). The arm has no brakes: the fast
+    software stop (0x150) puts the joints in damping mode and the arm may
+    fall slowly. The optional two-finger gripper and teach pendant share the
+    end-effector port.
 kinematics:
   dof: 6
   control_modes:
     - position
+    - mixed
   feedback:
-    - "vendor feedback (to be confirmed)"
+    - "joint position, velocity and effort (official ROS /feedback/joint_states)"
+    - "flange/TCP pose (official ROS /feedback/tcp_pose)"
+    - "control mode, arm status, motion mode, error and per-joint limit/communication flags (0x2A1; /feedback/arm_status)"
+    - "per-motor enable, bus voltage/current, driver/motor temperature and fault flags (0x251-0x256; /feedback/motor_status)"
   workspace:
-    description: "No workspace envelope is claimed."
+    description: >-
+      Vendor-published working radius 669.59 mm (manual §1.2; the product page
+      rounds to 669 mm). The reachable envelope, payload at reach and
+      collision geometry are not verified locally.
     verified: false
-    source: "No measurement recorded."
+    source: "AgileX PiPER X user manual V1.1.0 §1.2, accessed 2026-11-28."
   joints:
     - name: joint1
       role: joint1
       type: revolute
       limits: {min_deg: -150.0, max_deg: 150.0}
-      source: "System simulation-only robot profile, rad limits converted (-2.6179938..2.6179938 rad)."
+      max_velocity_deg_s: 180.0
+      source: "Limit: tighter of URDF/pyAgxArm preset ±150° and manual ±154°; velocity: manual §1.2 180°/s (URDF declares 5 rad/s)."
       verified: false
     - name: joint2
       role: joint2
       type: revolute
       limits: {min_deg: 0.0, max_deg: 180.0}
-      source: "System simulation-only robot profile, rad limits converted (0..3.1415926 rad)."
+      max_velocity_deg_s: 195.0
+      source: "Limit: tighter of URDF/pyAgxArm preset 0…180° and manual 0…195°; velocity: manual §1.2 195°/s (URDF declares 5 rad/s)."
       verified: false
     - name: joint3
       role: joint3
       type: revolute
       limits: {min_deg: -170.0, max_deg: 0.0}
-      source: "System simulation-only robot profile, rad limits converted (-2.9670597..0 rad)."
+      max_velocity_deg_s: 180.0
+      source: "Limit: tighter of URDF/pyAgxArm preset -170…0° and manual -175…0°; velocity: manual §1.2 180°/s (URDF declares 5 rad/s)."
       verified: false
     - name: joint4
       role: joint4
       type: revolute
       limits: {min_deg: -89.0, max_deg: 89.0}
-      source: "System simulation-only robot profile, rad limits converted (-1.553343..1.553343 rad)."
+      max_velocity_deg_s: 225.0
+      source: "Limit: tighter of URDF/pyAgxArm preset ±89° and manual ±90°; velocity: manual §1.2 225°/s (URDF declares 5 rad/s). J4 sign is firmware-dependent in pyAgxArm."
       verified: false
     - name: joint5
       role: joint5
       type: revolute
       limits: {min_deg: -89.0, max_deg: 89.0}
-      source: "System simulation-only robot profile, rad limits converted (-1.553343..1.553343 rad)."
+      max_velocity_deg_s: 225.0
+      source: "Limit: tighter of URDF/pyAgxArm preset ±89° and manual ±90°; velocity: manual §1.2 225°/s (URDF declares 5 rad/s). J5 sign is firmware-dependent in pyAgxArm."
       verified: false
     - name: joint6
       role: joint6
       type: revolute
       limits: {min_deg: -165.0, max_deg: 165.0}
-      source: "System simulation-only robot profile, rad limits converted (-2.88..2.88 rad)."
+      max_velocity_deg_s: 225.0
+      source: "Limit: tighter of URDF/pyAgxArm preset ±170° and manual ±165°; velocity: manual §1.2 225°/s (URDF declares 5 rad/s)."
       verified: false
 capabilities:
   - arm.position_control
   - arm.joint_feedback
 notes: >
-  The PiPER X gripper is a prismatic end effector in the learning adapter
-  profile and is not registered here yet; it becomes a separate end-effector
-  profile when the device is adopted.
+  Official facts: 6 DOF, 1.5 kg rated payload, 4.5 kg arm mass, ±0.1 mm
+  repeatability, 669.59 mm working radius, integrated controller, DC 24 V,
+  CAN 2.0B at 1 Mbps, IP22, and drag-teaching/offline-trajectory/API/host
+  control methods. Motion modes exposed by the official stack are MOVE P/J/L/C
+  (position), MOVE JS joint stream and MIT per joint (position+velocity+torque;
+  `mixed` here), plus CPV on supporting firmware; no separate velocity or
+  torque capability is registered. The official ROS 2 stack also exposes leader
+  follower, software enable/stop and a TCP offset. The optional two-finger
+  AGX Gripper is registered separately as `agilex.agx-gripper`; the teach
+  pendant is not registered. Joint ranges are the per-joint intersection of
+  the official URDF/pyAgxArm preset and the manual/product-page table; the
+  firmware's configured limits are editable and must be read from the unit.
+  Joint signs and zero offsets are unverified on hardware. No TCP value is
+  published for PiPER X; the 0.1425 m example in the official TCP document
+  belongs to the standard PiPER and is not applied here. This profile is a
+  registration record only: the `jcheng-system` per-robot
+  `robot-profile.v1` remains the runtime authority for servo mapping, limits,
+  workspace and table plane. Do not plan, limit-check or deploy from this
+  profile until a physical unit is measured.
