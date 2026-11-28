@@ -12,7 +12,7 @@ description: >
   local SDK, URDF, control adapter, calibration or hardware data exists in this
   workspace, so the profile remains a registration record with vendor-public
   facts only. It is not a local capability, kinematic-accuracy or safety claim.
-profile_version: "0.2.0"
+profile_version: "0.3.0"
 vendor:
   name: Rokae
   product: AR5
@@ -102,7 +102,10 @@ notes: >
   Family-level reference only. The owner's physical arms are the AR5L (left)
   and AR5R (right) variants, registered separately as `rokae.ar5l` and
   `rokae.ar5r`; this family entry is not a substitute for either unit and must
-  not be used to plan or deploy. `arm.position_control` is a generic planned
+  not be used to plan or deploy. Within those units, the official URDF and
+  ROS 2 manual declare joint7 ±60° (the unit profiles use that tighter bound),
+  while this family table keeps the product page's axis7 ±90°.
+  `arm.position_control` is a generic planned
   capability, not a vendor-confirmed ecosystem interface. DOF is an attribute,
   not the device name. Instance IDs are assigned separately when a real unit
   exists. Do not plan, limit-check or deploy from this profile until local

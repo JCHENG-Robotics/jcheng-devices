@@ -24,8 +24,9 @@
 
 v0.1.0 提供：
 
-- 设备注册表与六个描述文件：ArmPi Ultra 机械臂、夹爪、底盘、前置 D435i
-  相机、规划中的 M10 激光雷达，以及候选设备 PiPER X。
+- 设备注册表与十个描述文件：ArmPi Ultra 机械臂、夹爪、底盘、前置 D435i
+  相机、规划中的 M10 激光雷达、候选设备 PiPER X 及其可选 AGX 夹爪，以及
+  AR5 系列与 AR5L/AR5R 两个单元。
 - 七个设备能力描述：机械臂位置控制与反馈、夹爪位置控制、底盘速度意图，以及
   RGB、深度与激光扫描数据流。
 - `device-profile.v1` 与 `capability-profile.v1` JSON Schema、离线校验器、
@@ -58,7 +59,7 @@ jcheng-devices/
 ├── SCHEMA_OWNERSHIP.md        # Schema 归属、状态、消费方与提升触发条件
 ├── registry/
 │   ├── registry.yaml          # 显式索引
-│   ├── devices/               # 六个设备描述文件
+│   ├── devices/               # 十个设备描述文件
 │   └── capabilities/          # 七个能力描述文件
 ├── src/jcheng_devices/
 │   ├── schemas/               # device-profile.v1、capability-profile.v1
@@ -111,7 +112,7 @@ bash scripts/check_repo_gate.sh
 |---|---|---|
 | 注册表、Schema、CLI 与交叉引用校验（离线） | 已验证（L0/L1，2026-11-27） | [evidence/20261127_scaffold/](evidence/20261127_scaffold/README.md) |
 | ArmPi Ultra 参考设备事实 | 部分验证（2026-11-25） | `registry/devices/hiwonder.armpi-ultra.yaml`；系统验收与安全文档 |
-| PiPER X 候选描述 | 未验证 | `registry/devices/agilex.piper-x.yaml`；工作区无该硬件 |
+| PiPER X 与 AGX 夹爪候选描述 | 未验证（官方数据已记录） | `registry/devices/agilex.piper-x.yaml`、`registry/devices/agilex.agx-gripper.yaml`；工作区无该硬件 |
 | M10 激光雷达规划描述 | 未验证 | `registry/devices/lslidar.m10.yaml`；设备未连接 |
 | 本仓库在实机上测得的任何描述参数 | 未验证 | 无实机会话，本仓库未记录任何实测 |
 

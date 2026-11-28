@@ -8,9 +8,41 @@ All notable changes to this project are documented here. Format based on
 
 ### Added
 
-- `rokae.ar5l` / `rokae.ar5r`: separate left/right AR5 unit placeholders
-  (`data_status: missing`); the owner's physical system is an AR5 dual-arm
-  pair. Variant-specific kinematics are not invented.
+- `agilex.piper-x`: the candidate profile now carries official PiPER X data
+  from the vendor manual V1.1.0, both official product pages, the CAN protocol
+  manual and the official `agx_arm_urdf` / `agx_arm_ros` / `pyAgxArm` /
+  `piper_sdk` commits: `data_status: partial`, 1.5 kg payload, 4.5 kg mass,
+  ±0.1 mm repeatability, 669.59 mm reach, DC 24 V, CAN 2.0B at 1 Mbps,
+  `joint1`–`joint6` limits/velocities, position+MIT control modes, joint/TCP/
+  arm/motor feedback and the IP22 environment. The catalog records the
+  per-joint intersection of the official URDF/SDK preset and the manual
+  table, and the recorded conflicts stay visible in the evidence record.
+- `agilex.agx-gripper`: optional two-finger end effector for PiPER X, with the
+  official 0–100 mm stroke, 40 N rated / 50 N maximum force, 500 g mass,
+  DC 24 V, CAN interface and the `gripper` URDF/mimic contract; separately
+  registered, `candidate`, unverified and not deployable.
+- Official PiPER X data pull (2026-11-28): official manual V1.1.0
+  (`kb.agilex.ai`), product pages, the shared AGX CAN protocol manual and the
+  four pinned repositories; full extraction record in
+  `evidence/20261128_agilex_piper_x/README.md`. Records the joint-range
+  conflict (URDF/SDK vs manual/product page), the J6 ±165°/±170° mismatch,
+  the URDF 5 rad/s vs published joint-speed difference, the gripper
+  40 N/50 N vs `[0, 3] N` force-scale conflict and the firmware-dependent
+  J4/J5 sign overrides. No vendor file, mesh, manual or PDF is copied.
+- `rokae.ar5l` / `rokae.ar5r`: left/right AR5 unit profiles now carry the
+  official model names (`AR5-5_07L-W4C4A2` / `AR5-5_07R-W4C4A2`), the
+  `joint1`–`joint7` catalog with limits and velocity bounds from the official
+  `rokae_ros2` URDF, EtherCAT/power interfaces, joint position/velocity
+  feedback and torque-sensing facts, with `data_status: partial`; both remain
+  `planned` and unverified on hardware.
+- Official AR5 data pull (2026-11-28): `RokaeRobot/rokae_ros2` at
+  `main@d6a508c`, the current zh-Hans ROS 2 manual and the AR-series product
+  page; full extraction record in `evidence/20261128_rokae_ar5/README.md`.
+  Records the product-page axis-7 ±90° vs URDF/manual ±60° conflict (catalog
+  uses the tighter ±60°), the 683 mm (English) vs 700 mm (zh-Hans) radius
+  conflict, and the `AR5L08`/`AR5R08` variant differences. The evidence record
+  also maps the pull onto the six AR5 identity-gate facts; the gripper
+  interface remains open. No vendor file, mesh or manual is copied.
 - `rokae.ar5`: family-level registration with vendor-public facts (AR5, 7 DOF,
   5 kg payload, 683 mm radius, EtherCAT, published joint ranges; official page
   accessed 2026-11-28) and `data_status: partial`. No local SDK, URDF,
@@ -44,6 +76,20 @@ All notable changes to this project are documented here. Format based on
 
 ### Changed
 
+- The registry now contains ten device profiles (counting the new
+  `agilex.agx-gripper`); `README.md`, `README.zh-CN.md`, `ROADMAP.md`,
+  `ACCEPTANCE.md`, `docs/DEVICE_REGISTRY.md` and the device-count tests are
+  updated from nine to ten.
+- `agilex.piper-x` no longer cites the simulation-only system profile as the
+  source of its joint limits; the joint entries, workspace and hardware blocks
+  now cite the official manual, protocol manual, product pages and pinned
+  repositories, and `data_status` is `partial` instead of absent.
+- Replace the dead `ROS2_Manual_en.pdf` link (HTTP 404) with the working
+  official zh-Hans ROS 2 manual PDF in the AR5L/AR5R profiles, and cite the
+  official `rokae_ros2` repository permalink as evidence.
+- Bump `rokae.ar5` to 0.3.0 and cross-reference the unit profiles' joint7
+  ±60° bound against the family page's ±90°, so the conflict is visible without
+  leaving the family entry.
 - Cite the `jcheng-system` per-robot `robot-profile.v1` instances as the
   source of joint ranges and state explicitly that they remain the runtime
   authority. Device profiles describe models and capabilities; they never

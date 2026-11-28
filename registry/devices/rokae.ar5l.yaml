@@ -4,41 +4,148 @@ id: rokae.ar5l
 display_name: Rokae AR5L (left arm)
 category: arm
 status: planned
-data_status: missing
+data_status: partial
 description: >
-  Left arm of the ROKAE AR5 dual-arm pair. The ROKAE ROS 2 manual identifies
-  the AR5L / AR5R variants and the AR5 family's seven-axis configuration; no
-  local SDK, URDF, variant-specific joint signs, calibration or measured unit
-  exists in this workspace. This is a registration placeholder for the left
-  unit, not a capability, kinematic or safety claim.
-profile_version: "0.1.0"
+  Left arm of the ROKAE AR5 dual-arm pair, model AR5-5_07L-W4C4A2 (robot_type
+  AR5L in the official ROS 2 stack). The official ROKAE rokae_ros2 URDF and
+  ROS 2 manual declare the seven joint names, limits and velocity bounds; the
+  official AR-series product page supplies the family-level 7-DOF, payload,
+  reach and force-control facts. No value is measured on the owner's unit, and
+  no controller session, calibration or local asset exists in this workspace.
+profile_version: "0.2.0"
 vendor:
   name: Rokae
   product: AR5L
-  url: "https://docs.rokae.com/downloads/ROS2/current/en/ROS2_Manual_en.pdf"
+  url: "https://docs.rokae.com/downloads/ROS2/current/zh-Hans/ROS2_Manual.pdf"
   source: >-
-    ROKAE ROS 2 manual (AR5L/AR5R model identifiers and dual-arm context) and
-    the AR-series product page (7 DOF family facts). No local vendor material
-    for this variant was found.
+    ROKAE official rokae_ros2 repository, main commit d6a508c (2026-07-15):
+    rokae_description/urdf/AR5-5_07L-W4C4A2.urdf.xacro,
+    rokae_xMateAR5L_moveit_config/config/joint_limits.yaml and
+    rokae_hardware/config/xMateAR5L_real_controllers.yaml; ROKAE ROS 2 manual
+    (current zh-Hans PDF), section 1.3 and the joint soft-limit table; ROKAE
+    official AR-series product page (English, accessed 2026-11-28). The
+    official repository is Apache-2.0; no vendor file is copied here.
   verification: unverified
 verification:
   status: unverified
   evidence:
-    - "https://docs.rokae.com/downloads/ROS2/current/en/ROS2_Manual_en.pdf"
+    - "https://github.com/RokaeRobot/rokae_ros2/tree/d6a508c38513d4c39b2f10f14275d0e26df7fb43"
+    - "https://docs.rokae.com/downloads/ROS2/current/zh-Hans/ROS2_Manual.pdf"
     - "https://www.rokae.com/en/product/show/595/"
   date: "2026-11-28"
   notes: >
-    Variant-specific mirroring, joint signs, limits, velocity, payload-at-reach,
-    controller configuration and the ecosystem control interface are not
-    recorded. Do not plan or deploy from this profile.
+    Joint names, limits and velocity bounds are read from the official AR5L
+    URDF xacro and agree with the ROS 2 manual soft-limit table; nothing was
+    measured on the physical unit. Joint signs and zero offsets, direction,
+    acceleration bounds, payload at reach, repeatability under load, controller
+    configuration, calibration, the physical instance and the ecosystem control
+    adapter remain unverified. Two official-source conflicts are recorded, not
+    reconciled: the product page declares axis 7 as ±90° while the URDF and the
+    ROS 2 manual declare ±60° (the catalog uses the tighter ±60° bound), and
+    the English product page states a 683 mm operating radius while the
+    zh-Hans page states 700 mm (683 mm is cited here). Do not plan,
+    limit-check or deploy from this profile until the unit is measured and
+    jcheng-system records the runtime robot profile.
 hardware:
   interfaces:
-    - "not recorded locally; AR5 family is vendor-public EtherCAT"
-    - "no local SDK, URDF or calibration"
+    - "EtherCAT (vendor-public; xCore controller, cycle 1 ± 0.1 ms)"
+    - "rokae_ros2 / ros2_control hardware interface (joint position command; position and velocity state)"
+    - "no local SDK, URDF asset or calibration in this workspace"
+  bus: "EtherCAT; 1 ± 0.1 ms cycle (vendor-public)"
+  power: "48 V DC (±15%)"
+  notes: >-
+    Official stack: rokae_ros2 0.0.4 requires xCore SDK 0.7.1 and xCore
+    controller >= v3.2.1 (repository README); hardware plugin
+    rokae_hardware/RokaeHardwareInterface7.
+kinematics:
+  dof: 7
+  control_modes:
+    - position
+    - torque
+  feedback:
+    - "joint position and velocity via the rokae_ros2 joint_state_broadcaster and ros2_control state interfaces (official stack; not present locally)"
+    - "joint torque measurement (tau_m) via the xCore SDK real-time state interface; the official ROS 2 position controller does not expose torque"
+  workspace:
+    description: >-
+      Vendor-public operating radius 683 mm on the English AR-series page with
+      a 5 kg rated payload and a 10 kg arm mass; the zh-Hans page states
+      700 mm. The reachable joint-space envelope, payload at reach,
+      repeatability under load and collision geometry are not measured locally.
+      The official URDF places the TCP 97 mm beyond link7.
+    verified: false
+    source: "ROKAE AR-series product page, accessed 2026-11-28; official AR5L URDF TCP offset (0.097 m)."
+  joints:
+    - name: joint1
+      role: joint1
+      type: revolute
+      limits: {min_deg: -178.0, max_deg: 178.0}
+      max_velocity_deg_s: 175.0
+      source: "Official AR5-5_07L-W4C4A2 URDF (rokae_ros2 main@d6a508c): [-3.1067, 3.1067] rad, 3.054326 rad/s; ROS 2 manual soft-limit table agrees; converted to degrees, not measured locally."
+      verified: false
+    - name: joint2
+      role: joint2
+      type: revolute
+      limits: {min_deg: -120.0, max_deg: 120.0}
+      max_velocity_deg_s: 175.0
+      source: "Official AR5-5_07L-W4C4A2 URDF (rokae_ros2 main@d6a508c): [-2.0944, 2.0944] rad, 3.054326 rad/s; ROS 2 manual soft-limit table agrees; converted to degrees, not measured locally."
+      verified: false
+    - name: joint3
+      role: joint3
+      type: revolute
+      limits: {min_deg: -178.0, max_deg: 178.0}
+      max_velocity_deg_s: 270.0
+      source: "Official AR5-5_07L-W4C4A2 URDF (rokae_ros2 main@d6a508c): [-3.1067, 3.1067] rad, 4.712389 rad/s; ROS 2 manual soft-limit table agrees; converted to degrees, not measured locally."
+      verified: false
+    - name: joint4
+      role: joint4
+      type: revolute
+      limits: {min_deg: -60.0, max_deg: 145.0}
+      max_velocity_deg_s: 300.0
+      source: "Official AR5-5_07L-W4C4A2 URDF (rokae_ros2 main@d6a508c): [-1.0472, 2.5307] rad, 5.235988 rad/s; ROS 2 manual soft-limit table agrees; converted to degrees (144.998° upper), not measured locally."
+      verified: false
+    - name: joint5
+      role: joint5
+      type: revolute
+      limits: {min_deg: -178.0, max_deg: 178.0}
+      max_velocity_deg_s: 240.0
+      source: "Official AR5-5_07L-W4C4A2 URDF (rokae_ros2 main@d6a508c): [-3.1067, 3.1067] rad, 4.188790 rad/s; ROS 2 manual soft-limit table agrees; converted to degrees, not measured locally."
+      verified: false
+    - name: joint6
+      role: joint6
+      type: revolute
+      limits: {min_deg: -60.0, max_deg: 60.0}
+      max_velocity_deg_s: 240.0
+      source: "Official AR5-5_07L-W4C4A2 URDF (rokae_ros2 main@d6a508c): [-1.0472, 1.0472] rad, 4.188790 rad/s; ROS 2 manual soft-limit table agrees; converted to degrees, not measured locally."
+      verified: false
+    - name: joint7
+      role: joint7
+      type: revolute
+      limits: {min_deg: -60.0, max_deg: 60.0}
+      max_velocity_deg_s: 240.0
+      source: "Official AR5-5_07L-W4C4A2 URDF (rokae_ros2 main@d6a508c): [-1.0472, 1.0472] rad, 4.188790 rad/s; ROS 2 manual soft-limit table agrees; the product page states ±90° instead (see notes); not measured locally."
+      verified: false
 capabilities:
   - arm.position_control
+  - arm.joint_feedback
 notes: >
-  Planned left-unit registration. The device ID names the model variant; the
-  physical instance is recorded separately (for example
-  `rokae.ar5l@cell-left`). The family profile `rokae.ar5` is not a substitute
-  for this unit. Do not use for planning, limits or deployment.
+  Planned left-unit registration; not a capability, calibration or safety
+  claim. The model is the AR5L base variant AR5-5_07L-W4C4A2; the AR5L08 and
+  AR5L08ZY2 variants in the same manual declare different axis 6/7 limits and
+  are not this profile. The left and right units declare identical joint
+  limits and velocity bounds; their official URDFs differ in link inertial
+  tensors and mesh sets, consistent with mirrored left/right hardware, but no
+  unit was inspected. Official URDF effort bounds are 108, 108, 66, 66, 19, 19
+  and 19 N·m; they are model data, not a safety or runtime limit. Other
+  vendor-public figures: 5 kg rated payload, 10 kg arm mass, 683 mm operating
+  radius (700 mm on the zh-Hans page), ±0.05 mm repeatability, ±1 mm absolute
+  accuracy, >=2 m/s TCP speed, 9 mm joint hollow aperture, IP54, <=60 dB,
+  0-50 °C, force accuracy <=0.15 N / <=0.05 N·m and resolution <=0.05 N /
+  <=0.02 N·m, >=5 kHz sensor sampling, 48 V DC (±15%) and EtherCAT at
+  1 ± 0.1 ms. The control modes are vendor hardware modes: position through
+  the official ROS 2 adapter, torque/impedance through the xCore SDK real-time
+  interface; no ecosystem torque adapter or capability is declared.
+  Product-page axis 7 is ±90° while the URDF and manual declare
+  ±60°; the catalog uses the tighter controller bound. No vendor file, mesh or
+  manual is committed; the official repository is Apache-2.0 but the
+  repository asset/license review is pending. The physical instance is
+  recorded separately (for example `rokae.ar5l@cell-left`).
