@@ -7,8 +7,10 @@
 它只描述设备；从不打开设备、不加入运行时图、不发送运动命令，也不绕过
 `jcheng-system`。
 
-> 状态：**实验性**，截至 2026-11-27。版本 0.1.0。仅离线校验：本仓库尚未打开
-> 任何设备，也没有任何描述文件通过实机验证。
+> 状态：**实验性**，截至 2026-11-30。版本 0.1.0，另有未发布的离线增量。
+> 仅离线校验：本仓库尚未打开任何设备，也没有任何描述文件通过实机验证。
+> PiPER X、AGX 夹爪与 AR5 系列现已记录官方厂商数据（`data_status: partial`），
+> 但仍属候选或规划描述。
 > 本文为英文主文档的中文对照；如有歧义，以英文版为准。
 
 ## 范围与边界
@@ -34,6 +36,9 @@ v0.1.0 提供：
 - 规范化内容哈希、确定性的 `jcheng.device_snapshot.v1` 快照（可附带只收紧的
   安全覆盖）以及离线能力兼容性匹配。详见
   [docs/SOURCE_OF_TRUTH.md](docs/SOURCE_OF_TRUTH.md)。
+- 已离线提取并交叉核对 PiPER X（手册 V1.1.0、产品页、CAN 协议手册、URDF/SDK
+  仓库）、可选 AGX 夹爪与 AR5/AR5L/AR5R 的官方厂商数据；所有值均为基于
+  数据手册的 `partial` 记录，不是实测。
 - URDF/Xacro、标定、硬件配置与仿真资产的组织规范。v0.1.0 不复制任何资产。
 
 本仓库明确不做：
@@ -110,9 +115,12 @@ bash scripts/check_repo_gate.sh
 
 | 结论 | 状态 | 证据 |
 |---|---|---|
-| 注册表、Schema、CLI 与交叉引用校验（离线） | 已验证（L0/L1，2026-11-27） | [evidence/20261127_scaffold/](evidence/20261127_scaffold/README.md) |
+| 注册表、Schema、CLI 与交叉引用校验（离线） | 已验证（L0/L1，2026-11-30） | 125 项测试；[evidence/20261127_scaffold/](evidence/20261127_scaffold/README.md) |
+| 快照哈希与兼容性匹配 | 已验证（L0/L1，2026-11-28） | `tests/test_snapshot.py`、`tests/test_compatibility.py` |
 | ArmPi Ultra 参考设备事实 | 部分验证（2026-11-25） | `registry/devices/hiwonder.armpi-ultra.yaml`；系统验收与安全文档 |
-| PiPER X 与 AGX 夹爪候选描述 | 未验证（官方数据已记录） | `registry/devices/agilex.piper-x.yaml`、`registry/devices/agilex.agx-gripper.yaml`；工作区无该硬件 |
+| PiPER X 与 AGX 夹爪官方厂商数据 | 已离线提取，`partial`（2026-11-28） | [evidence/20261128_agilex_piper_x/](evidence/20261128_agilex_piper_x/README.md) |
+| AR5 / AR5L / AR5R 官方厂商数据 | 已离线提取，`partial`（2026-11-28） | [evidence/20261128_rokae_ar5/](evidence/20261128_rokae_ar5/README.md) |
+| PiPER X 候选描述 | 实机未验证 | `registry/devices/agilex.piper-x.yaml`；工作区无该硬件 |
 | M10 激光雷达规划描述 | 未验证 | `registry/devices/lslidar.m10.yaml`；设备未连接 |
 | 本仓库在实机上测得的任何描述参数 | 未验证 | 无实机会话，本仓库未记录任何实测 |
 
