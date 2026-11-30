@@ -1,22 +1,27 @@
 # jcheng-devices roadmap
 
-> Status: **v0.1.0** as of 2026-11-27. The offline registry, schemas, validator
-> and reference profiles are in place; no adapter, runtime or hardware
-> integration exists.
+> Status: **v0.1.0 plus unreleased offline additions** as of 2026-11-30. The
+> offline registry, schemas, validator, hashing/snapshot and compatibility
+> matching are in place, and PiPER X/AGX/AR5 carry official `partial` vendor
+> data. No adapter, runtime or hardware integration exists, and no profile is
+> hardware-verified.
 
 ## Current state
 
 | Item | State | Evidence |
 |---|---|---|
-| Registry, ten device profiles, seven capability profiles | Complete | `registry/registry.yaml`; [evidence/20261127_scaffold/](evidence/20261127_scaffold/README.md) |
-| `device-profile.v1` and `capability-profile.v1` schemas | Complete | `src/jcheng_devices/schemas/` |
+| Registry, ten device profiles, seven capability profiles | Complete (2026-11-27) | `registry/registry.yaml`; [evidence/20261127_scaffold/](evidence/20261127_scaffold/README.md) |
+| `device-profile.v1` and `capability-profile.v1` schemas | Complete | `src/jcheng_devices/schemas/`; `SCHEMA_OWNERSHIP.md` |
 | Offline validator, CLI and deterministic digest | Complete | `src/jcheng_devices/`; `tests/` |
+| Canonical hashing, snapshot and safety overlay | Complete, offline (2026-11-28) | `hashing.py`, `snapshot.py`; `tests/test_hashing.py`, `tests/test_snapshot.py` |
+| Requirements/snapshot compatibility matching | Complete, offline (2026-11-28) | `compatibility.py`; `tests/test_compatibility.py`; `docs/SOURCE_OF_TRUTH.md` |
 | Repository gate and CI | Complete | `scripts/check_repo_gate.sh`; `.github/workflows/ci.yml` |
 | ArmPi Ultra reference profiles (arm, gripper, chassis, D435i) | In progress — partially verified facts only | `registry/devices/hiwonder.*`, `registry/devices/intel.realsense-d435i.yaml` |
-| PiPER X candidate profile | Planned — unverified, no hardware | `registry/devices/agilex.piper-x.yaml` |
+| PiPER X candidate profile | Candidate — official vendor data `partial`, not hardware-verified | `registry/devices/agilex.piper-x.yaml`; [evidence/20261128_agilex_piper_x/](evidence/20261128_agilex_piper_x/README.md) |
+| AGX gripper candidate profile | Candidate — official vendor data `partial`, not hardware-verified | `registry/devices/agilex.agx-gripper.yaml`; same evidence record |
+| AR5 family and AR5L/AR5R unit profiles | Planned — official vendor data `partial`, not hardware-verified | `registry/devices/rokae.ar5*.yaml`; [evidence/20261128_rokae_ar5/](evidence/20261128_rokae_ar5/README.md) |
 | M10 LiDAR profile | Planned — device not connected | `registry/devices/lslidar.m10.yaml` |
-| URDF/Xacro, calibration, hardware and simulation assets | Planned — layout defined, nothing copied | [docs/ASSET_LAYOUT.md](docs/ASSET_LAYOUT.md) |
-| Capability matching and compatibility validation | Not started | — |
+| URDF/Xacro, calibration, hardware and simulation assets | Planned — layout defined, nothing copied | [docs/ASSET_LAYOUT.md](docs/ASSET_LAYOUT.md); `docs/DEVICE_ASSET_INVENTORY.md` |
 | Device adapter contract and mock | Not started | — |
 | Controlled integration with system/simulation | Not started | — |
 | Hardware validation of any profile | Not started | — |
@@ -27,7 +32,7 @@
 |---|---|---|---|---|
 | M0 | Admission: L3 device library, offline boundary, taxonomy entry | Complete (2026-11-27) | Boundary approved with `hardware_access: none` and an empty runtime surface | `capability.yaml`; `.github/docs/repo-taxonomy.md` |
 | M1 | Device registry, description, capability model and offline validation (v0.1.x) | Complete (2026-11-27) | Registry validates; schemas, CLI, tests, CI and reference profiles exist | [evidence/20261127_scaffold/](evidence/20261127_scaffold/README.md) |
-| M2 | Multi-device description specification, capability matching and compatibility validation (v0.2.x) | Planned | A compatibility matrix rejects category, range and capability mismatches deterministically, reconciles joint overlap with the system `robot-profile.v1`, and passes for at least two arm vendors | — |
+| M2 | Multi-device description specification, capability matching and compatibility validation (v0.2.x) | In progress — snapshot hashing, safety overlay and requirements/snapshot matching pass offline; a cross-vendor arm matrix and reconciliation with the system `robot-profile.v2` remain | A compatibility matrix rejects category, range and capability mismatches deterministically, reconciles joint overlap with the system `robot-profile.v2`, and passes for at least two arm vendors | `compatibility.py`; `tests/test_compatibility.py`; `docs/SOURCE_OF_TRUTH.md` |
 | M3 | Device adapter contract design and mock implementation (v0.3.x) | Planned | Adapter protocol reviewed and merged in `jcheng-interfaces`; an in-memory mock passes contract tests; no device access | — |
 | M4 | Controlled integration with `jcheng-system` and `jcheng-simulation` (v0.4.x) | Planned | Profiles drive a simulated plant on domain 43 and a plan-only system path under a reviewed contract; no independent control channel | — |
 | M5 | Cross-device task transfer and real-robot adaptation validation (v0.5.x) | Planned | One task recipe transfers between two device profiles with recorded, supervised evidence; failures stay failed | — |
@@ -35,12 +40,17 @@
 
 ## Next
 
-1. **M2 — compatibility validation.** Add a deterministic compatibility matrix
-   over registry entries: joint range containment, capability requirements,
-   category agreement and sensor envelope checks. Prerequisites: agree whether
-   the matrix schema is repository-local or a `jcheng-interfaces` proposal,
-   and close the contract review before any cross-repository consumer appears.
-2. **M3 — adapter contract and mock.** Define the adapter boundary as a
+1. **M2 — cross-vendor compatibility matrix.** Run the requirements/snapshot
+   matcher across the ArmPi Ultra, PiPER X and AR5 family profiles: joint range
+   containment, capability requirements, category agreement and sensor
+   envelope checks. Reconcile joint overlap with the system
+   `robot-profile.v2` (v2 adds per-chain workspace and a typed gripper).
+2. **Close the recorded vendor conflicts.** PiPER X J6 ±165°/±170°, the
+   URDF 5 rad/s versus published joint-speed difference, the gripper 40 N/50 N
+   versus `[0, 3] N` force-scale conflict, and the AR5 axis-7 ±90°/±60° and
+   683/700 mm radius conflicts stay visible until a vendor answer or a measured
+   unit resolves them.
+3. **M3 — adapter contract and mock.** Define the adapter boundary as a
    contract-first proposal, never as a new control channel. Prerequisites: M2
    accepted; `jcheng-system` owner review; explicit statement that execution
    remains with the system layer.
@@ -62,11 +72,11 @@
 
 ## Dependencies
 
-- `jcheng-interfaces` `>=0.2,<0.3`; contract hash
-  `sha256:afca22a42f7163e0351d185d5a8577b0b51f2f3da4b92278f161a4a7d2c35b1c`
-  (v0.2.0).
+- `jcheng-interfaces` `>=0.3,<0.4`; contract hash
+  `sha256:8bc92d18a503ec54db443596eec232b5117f4c6d510f7493d4e107b93a5d3358`
+  (v0.3.0).
 - `jcheng-system` API `>=0.2,<0.4`. v0.1.0 uses none of it; the range is
-  declarative.
+  declarative. The system's `robot-profile.v2` remains the runtime authority.
 - Any cross-repository interface change requires a contract review in
   `jcheng-interfaces` first. Device profile schemas stay repository-local until
   such a review promotes them.

@@ -1,9 +1,12 @@
 # Acceptance report
 
-> Status: **pass** as of 2026-11-27 for v0.1.0.
+> Status: **pass** as of 2026-11-30 for v0.1.0 plus the unreleased offline
+> additions (hashing/snapshot, compatibility matching, official PiPER X/AGX/AR5
+> data records).
 > Operator: Kewei (Jericho) Cheng. Reviewer: pending.
-> Scope: the offline registry, both profile schemas, the validator/CLI and the
-> repository gate. This report covers L0 and L1 only.
+> Scope: the offline registry, both profile schemas, the validator/CLI, the
+> snapshot/compatibility layer and the repository gate. This report covers L0
+> and L1 only.
 > No motion command was sent and no device was opened.
 
 ## 1. Gates
@@ -11,8 +14,9 @@
 | Gate | Command | Level | Result | Evidence |
 |---|---|---|---|---|
 | Contract / static | `bash scripts/check_repo_gate.sh` | L0 | pass | [evidence/20261127_scaffold/gate.txt](evidence/20261127_scaffold/gate.txt) |
-| Unit / integration (offline) | `python3 -m pytest -q tests` | L1 | pass | [evidence/20261127_scaffold/pytest.txt](evidence/20261127_scaffold/pytest.txt) |
+| Unit / integration (offline) | `python3 -m pytest -q tests` | L1 | pass — 125 tests (local run 2026-11-30) | `tests/` |
 | Registry validation | `jcheng-devices validate` | L0 | pass | [evidence/20261127_scaffold/gate.txt](evidence/20261127_scaffold/gate.txt) |
+| Snapshot / compatibility | `python3 -m pytest -q tests/test_snapshot.py tests/test_compatibility.py` | L1 | pass | `tests/test_snapshot.py`, `tests/test_compatibility.py` |
 | Mock integration | — | L2 | not applicable | No mock runtime or adapter exists in v0.1.0. |
 | Mock end-to-end | — | L3 | not applicable | No runtime graph or plant integration exists. |
 | Replay | — | L4 | not applicable | No recorded device data is consumed. |
@@ -30,6 +34,11 @@
 | The CLI exits 0/1/2 as declared and emits deterministic output | L1 | `tests/test_cli.py` |
 | The registry digest is deterministic and independent of file order | L1 | `tests/test_registry.py`; `tests/test_cli.py` |
 | The ArmPi Ultra reference facts match the recorded system and learning sources | L1 | `tests/test_reference_devices.py` |
+| Canonical hashing is insensitive to key order, comments and formatting | L1 | `tests/test_hashing.py` |
+| Snapshot provenance is deterministic and the safety overlay only tightens | L1 | `tests/test_snapshot.py` |
+| Compatibility matching reports unknown/missing capabilities, parameter conflicts and version/hash mismatches as errors | L1 | `tests/test_compatibility.py` |
+| PiPER X, AGX gripper and AR5/AR5L/AR5R vendor data were extracted and cross-checked offline | L0 | `evidence/20261128_agilex_piper_x/README.md`; `evidence/20261128_rokae_ar5/README.md` |
+| The contract pin is interfaces v0.3.0 (`sha256:8bc92d18…`) | L0 | `capability.yaml`; `tests/test_contract.py` |
 
 ## 3. Not verified
 
@@ -37,10 +46,12 @@
 |---|---|---|
 | Any device parameter measured on hardware | No L5 session; the repository never opens a device | A profile value could be copied from a stale or wrong source |
 | ArmPi Ultra payload, repeatability, absolute accuracy and workspace | Not measured by this repository | Planning may assume an envelope the arm does not have |
-| PiPER X joint limits, velocity and bus configuration | No hardware or datasheet review | A candidate profile may be wrong; it is marked unverified |
+| PiPER X joint limits, velocity and bus configuration | Vendor data only; no hardware or local unit | The official sources conflict on J6 range and joint speed; the profile stays `partial` |
+| AGX gripper stroke/force and URDF mimic | Vendor data only; no hardware | The force figures conflict (40 N/50 N versus a `[0, 3] N` scale) |
+| AR5 / AR5L / AR5R joint limits and payload at reach | Vendor URDF/product data only; no local SDK, URDF or calibration | Axis-7 ±90°/±60° and 683/700 mm radius conflicts remain open |
 | M10 range, field of view and scan rate | Device not connected | The planned envelope may not match the delivered unit |
 | URDF/Xacro and calibration assets | Not copied in v0.1.0 | Simulation and back-projection cannot use this repository yet |
-| Capability matching and compatibility validation | M2 not started | Cross-device reuse is not validated |
+| Cross-vendor compatibility matrix | M2 in progress; only requirements/snapshot matching is implemented | Cross-device reuse is not fully validated |
 | Adapter contract and mock | M3 not started | No executable boundary exists yet |
 | Integration with system or simulation | M4 not started | Profiles are documentation only |
 
@@ -60,6 +71,9 @@
   measured chassis limit.
 - No profile grants motion authority. The system layer remains the only origin
   of motion.
+- The PiPER X, AGX gripper and AR5 records are transcribed from official vendor
+  sources, not measured. Recorded source conflicts stay visible until a vendor
+  answer or a measured unit resolves them.
 - The device profile schemas are repository-local. They are not contracts until
   a reviewed proposal is accepted in `jcheng-interfaces`.
 
@@ -68,6 +82,7 @@
 | Role | Name | Date |
 |---|---|---|
 | Operator | Kewei (Jericho) Cheng | 2026-11-27 |
+| Operator (offline vendor-data records) | Kewei (Jericho) Cheng | 2026-11-28 |
 | Reviewer | pending | — |
 
 ## 6. Machine-readable report

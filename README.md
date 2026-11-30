@@ -8,9 +8,11 @@ offline validator that checks identity, schema, cross-references and
 verification markers. It describes devices; it never opens one, joins a
 runtime graph, commands motion or bypasses `jcheng-system`.
 
-> Status: **Experimental** as of 2026-11-27. Version 0.1.0. Offline validation
-> only: no device has been opened by this repository and no profile is
-> hardware-verified.
+> Status: **Experimental** as of 2026-11-30. Version 0.1.0 plus unreleased
+> offline additions. Offline validation only: no device has been opened by this
+> repository and no profile is hardware-verified. PiPER X, the AGX gripper and
+> the AR5 family now carry official vendor data with `data_status: partial`;
+> they remain candidate or planned profiles.
 > English canonical; the Chinese README is a translation.
 
 ## Scope and boundary
@@ -38,6 +40,10 @@ What v0.1.0 provides:
 - Canonical content hashing, deterministic `jcheng.device_snapshot.v1` files
   with an optional stricter-only safety overlay, and offline capability
   compatibility matching. See [docs/SOURCE_OF_TRUTH.md](docs/SOURCE_OF_TRUTH.md).
+- Official vendor data pulled and cross-checked offline for PiPER X (manual
+  V1.1.0, product pages, CAN protocol manual, URDF/SDK repositories), the
+  optional AGX gripper and the AR5/AR5L/AR5R units; every value is a
+  datasheet-derived `partial` record, not a measurement.
 - An asset organisation standard for URDF/Xacro, calibration, hardware
   configuration and simulation assets. No asset is copied in v0.1.0.
 
@@ -119,9 +125,12 @@ exits `1` on any issue and `2` when the registry cannot be read at all.
 
 | Claim | Status | Evidence |
 |---|---|---|
-| Registry, schemas, CLI and cross-reference checks validate offline | Verified (L0/L1, 2026-11-27) | [evidence/20261127_scaffold/](evidence/20261127_scaffold/README.md) |
+| Registry, schemas, CLI and cross-reference checks validate offline | Verified (L0/L1, 2026-11-30) | 125 tests; [evidence/20261127_scaffold/](evidence/20261127_scaffold/README.md) |
+| Snapshot hashing and compatibility matching | Verified (L0/L1, 2026-11-28) | `tests/test_snapshot.py`, `tests/test_compatibility.py` |
 | ArmPi Ultra reference device facts | Partially verified (2026-11-25) | `registry/devices/hiwonder.armpi-ultra.yaml`; system acceptance and safety documents |
-| PiPER X candidate profile | Unverified | `registry/devices/agilex.piper-x.yaml`; no hardware present |
+| PiPER X and AGX gripper official vendor data | Extracted offline, `partial` (2026-11-28) | [evidence/20261128_agilex_piper_x/](evidence/20261128_agilex_piper_x/README.md) |
+| AR5 / AR5L / AR5R official vendor data | Extracted offline, `partial` (2026-11-28) | [evidence/20261128_rokae_ar5/](evidence/20261128_rokae_ar5/README.md) |
+| PiPER X candidate profile | Unverified on hardware | `registry/devices/agilex.piper-x.yaml`; no hardware present |
 | M10 LiDAR planned profile | Unverified | `registry/devices/lslidar.m10.yaml`; device not connected |
 | Any profile parameter measured on hardware by this repository | Unverified | No hardware session; no measurement recorded here |
 
