@@ -1,4 +1,4 @@
-schema_version: 1
+schema_version: 2
 kind: device-profile
 id: rokae.ar5
 display_name: Rokae AR5
@@ -12,7 +12,7 @@ description: >
   local SDK, URDF, control adapter, calibration or hardware data exists in this
   workspace, so the profile remains a registration record with vendor-public
   facts only. It is not a local capability, kinematic-accuracy or safety claim.
-profile_version: "0.3.0"
+profile_version: "0.4.0"
 vendor:
   name: Rokae
   product: AR5
@@ -96,6 +96,22 @@ kinematics:
       limits: {min_deg: -90.0, max_deg: 90.0}
       source: "Vendor-public joint range, accessed 2026-11-28; not measured locally."
       verified: false
+protocol:
+  transport: ethernet_rt
+  addressing: sdk_index
+  source: "ROKAE AR-series product page (Ethernet RT) and the ecosystem AR5 facts: xCoreSDK 1 kHz RT over IP, not EtherCAT."
+  verified: false
+controller:
+  kind: external
+  sdk: xCoreSDK
+  sdk_version: "0.7.1.ar_10"
+  source: "Ecosystem AR5 dossier and system R3f site facts; no local controller session in this repository."
+  verified: false
+safety_envelope:
+  max_payload_kg: 5.0
+  workspace_radius_m: 0.683
+  source: "Vendor-public rated payload and operating radius (ROKAE AR series product page); not measured locally."
+  verified: false
 capabilities:
   - arm.position_control
 notes: >

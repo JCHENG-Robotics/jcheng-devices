@@ -106,6 +106,7 @@ def test_document_set_exists():
         "pyproject.toml",
         "registry/registry.yaml",
         "src/jcheng_devices/schemas/device-profile.v1.schema.json",
+        "src/jcheng_devices/schemas/device-profile.v2.schema.json",
         "src/jcheng_devices/schemas/capability-profile.v1.schema.json",
         "docs/ARCHITECTURE.md",
         "docs/DEVICE_REGISTRY.md",

@@ -1,4 +1,4 @@
-schema_version: 1
+schema_version: 2
 kind: device-profile
 id: agilex.agx-gripper
 display_name: AgileX AGX Gripper
@@ -11,7 +11,7 @@ description: >
   official PiPER X user manual V1.1.0, the official `agx_gripper` URDF and the
   official pyAgxArm gripper API. No gripper hardware is present in this
   workspace and no value was measured locally.
-profile_version: "0.1.0"
+profile_version: "0.2.0"
 vendor:
   name: AgileX
   product: AGX Gripper
@@ -49,6 +49,17 @@ end_effector:
   kind: parallel_gripper
   stroke_mm: 100.0
   source: "PiPER X manual V1.1.0 §1.2 (0–100 mm) and agx_gripper URDF 0…0.1 m prismatic `gripper` joint."
+  verified: false
+protocol:
+  transport: can
+  addressing: device_id
+  bitrate_bps: 1000000
+  source: "PiPER X end-effector CAN port; command 0x159 and feedback 0x2A8 per the official protocol manual."
+  verified: false
+attachment:
+  parent_id: agilex.piper-x
+  interface: flange
+  source: "PiPER X manual V1.1.0 section 2.4.2: flange mount, M3x14 screws, end-effector XT30 CAN port."
   verified: false
 capabilities:
   - end_effector.position_control

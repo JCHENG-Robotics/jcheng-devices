@@ -35,7 +35,7 @@ What v0.1.0 provides:
 - Seven device capability profiles covering arm position control and feedback,
   gripper position control, chassis velocity intent, and RGB, depth and laser
   scan streams.
-- `device-profile.v1` and `capability-profile.v1` JSON Schemas, an offline
+- `device-profile.v1`/`v2` and `capability-profile.v1` JSON Schemas, an offline
   validator, a six-command CLI and a fail-closed repository gate.
 - Canonical content hashing, deterministic `jcheng.device_snapshot.v1` files
   with an optional stricter-only safety overlay, and offline capability
@@ -76,7 +76,7 @@ jcheng-devices/
 │   ├── devices/               # ten device profiles
 │   └── capabilities/          # seven capability profiles
 ├── src/jcheng_devices/
-│   ├── schemas/               # device-profile.v1, capability-profile.v1
+│   ├── schemas/               # device-profile.v1/v2, capability-profile.v1
 │   ├── registry.py            # loading and cross-reference checks
 │   ├── hashing.py             # canonical YAML and content hash
 │   ├── snapshot.py            # deployment snapshot and safety overlay

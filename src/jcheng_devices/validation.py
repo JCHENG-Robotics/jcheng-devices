@@ -11,8 +11,21 @@ from jsonschema import Draft202012Validator
 from .errors import Issue
 
 SCHEMA_DIR = Path(__file__).resolve().with_name("schemas")
-DEVICE_SCHEMA = "device-profile.v1.schema.json"
+DEVICE_SCHEMA_V1 = "device-profile.v1.schema.json"
+DEVICE_SCHEMA_V2 = "device-profile.v2.schema.json"
+DEVICE_SCHEMA = DEVICE_SCHEMA_V1
 CAPABILITY_SCHEMA = "capability-profile.v1.schema.json"
+
+
+def device_schema_name(profile: dict[str, Any]) -> str:
+    """Return the bundled schema for a device profile's ``schema_version``.
+
+    Unknown versions fall back to v1 so the schema reports the version error
+    instead of an unrelated "no such schema" failure.
+    """
+
+    return DEVICE_SCHEMA_V2 if profile.get("schema_version") == 2 else DEVICE_SCHEMA_V1
+
 
 
 @lru_cache(maxsize=None)
