@@ -8,9 +8,12 @@ offline validator that checks identity, schema, cross-references and
 verification markers. It describes devices; it never opens one, joins a
 runtime graph, commands motion or bypasses `jcheng-system`.
 
-> Status: **Experimental** as of 2026-11-30. Version 0.1.0 plus unreleased
+> Status: **Experimental** as of 2026-12-02. Version 0.1.0 plus unreleased
 > offline additions. Offline validation only: no device has been opened by this
-> repository and no profile is hardware-verified. PiPER X, the AGX gripper and
+> repository and no profile is hardware-verified. `device-profile.v2` adds
+> protocol-aware transport/addressing, controller, node-map, safety-envelope,
+> attachment and mount blocks; the registry dispatches by `schema_version` and
+> keeps v1 loadable. PiPER X, the AGX gripper and
 > the AR5 family now carry official vendor data with `data_status: partial`;
 > they remain candidate or planned profiles.
 > English canonical; the Chinese README is a translation.
@@ -20,7 +23,7 @@ runtime graph, commands motion or bypasses `jcheng-system`.
 | Item | This repository |
 |---|---|
 | Layer | L3 |
-| Inputs | `registry/registry.yaml`; device and capability profile YAML; two bundled JSON schemas |
+| Inputs | `registry/registry.yaml`; device and capability profile YAML; three bundled JSON schemas |
 | Outputs | validated profile data, deterministic listings, a registry digest |
 | Hardware access | `none` (`capability.yaml`) |
 | Owned devices | none — device I/O stays with `jcheng-system` |
