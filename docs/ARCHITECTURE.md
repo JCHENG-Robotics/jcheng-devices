@@ -43,9 +43,13 @@ registry/registry.yaml
                                  CI + repository gate     deterministic JSON
 ```
 
-`Registry.load()` is the only entry point. It reads the index, resolves each
-registered path inside `registry/`, loads YAML, validates against the bundled
-schema and then performs cross-reference checks. Nothing is imported from ROS,
+`Registry.load()` is the entry point for device facts: it reads the index,
+resolves each registered path inside `registry/`, loads YAML, validates against
+the bundled schema and then performs cross-reference checks. `validate` and the
+`identity` command additionally call `IdentityIndex.load()`, which reads
+`registry/identity.yaml` as a view over the already-loaded registry (identity
+uniqueness, device coverage and aliases). The identity index never adds a device
+fact and is excluded from the registry digest. Nothing is imported from ROS,
 vendor packages or the network.
 
 ## 3. Modules
@@ -53,10 +57,11 @@ vendor packages or the network.
 | Path | Responsibility |
 |---|---|
 | `src/jcheng_devices/registry.py` | index loading, path safety, cross-reference and kinematics checks, digest |
+| `src/jcheng_devices/identity.py` | JCR identity index loading, uniqueness/coverage validation, alias resolution |
 | `src/jcheng_devices/validation.py` | JSON Schema validators for both profile kinds |
 | `src/jcheng_devices/loading.py` | YAML loading and canonical JSON |
 | `src/jcheng_devices/errors.py` | fatal load errors and validation issues |
-| `src/jcheng_devices/cli.py` | `list`, `show`, `validate`, `digest` |
+| `src/jcheng_devices/cli.py` | `list`, `show`, `validate`, `digest`, `snapshot`, `compatibility`, `identity` |
 | `src/jcheng_devices/schemas/` | `device-profile.v1`, `capability-profile.v1` |
 | `registry/` | the data under validation |
 

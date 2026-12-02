@@ -109,7 +109,10 @@ constraint statement is invalid.
 ## 8. Related
 
 - [README](../README.md)
+- [JCR naming standard](JCR_NAMING_STANDARD.md)
+- [Device identity mapping](DEVICE_IDENTITY_MAPPING.md)
 - [Profile schemas](PROFILE_SCHEMA.md)
 - [Asset layout](ASSET_LAYOUT.md)
 - [Safety model](SAFETY_MODEL.md)
 - [Registry index](../registry/registry.yaml)
+- [Identity index](../registry/identity.yaml)

@@ -18,7 +18,7 @@
 | 项 | 本仓库 |
 |---|---|
 | 层 | L3 |
-| 输入 | `registry/registry.yaml`；设备与能力描述 YAML；两个内置 JSON Schema |
+| 输入 | `registry/registry.yaml`；`registry/identity.yaml`；设备与能力描述 YAML；两个内置 JSON Schema |
 | 输出 | 校验后的描述数据、确定性列表、注册表摘要 |
 | 硬件访问 | `none`（`capability.yaml`） |
 | 拥有设备 | 无——设备 I/O 仍归 `jcheng-system` |
@@ -32,7 +32,11 @@ v0.1.0 提供：
 - 七个设备能力描述：机械臂位置控制与反馈、夹爪位置控制、底盘速度意图，以及
   RGB、深度与激光扫描数据流。
 - `device-profile.v1` 与 `capability-profile.v1` JSON Schema、离线校验器、
-  六个命令的 CLI 以及失败关闭的仓库门禁。
+  七个命令的 CLI 以及失败关闭的仓库门禁。
+- JCR 生态身份索引（`registry/identity.yaml`）：把每个已注册设备映射到稳定的
+  `JCR-*` 身份并解析历史别名，不改写厂商字段或运行时名称。详见
+  [docs/JCR_NAMING_STANDARD.md](docs/JCR_NAMING_STANDARD.md) 与
+  [docs/DEVICE_IDENTITY_MAPPING.md](docs/DEVICE_IDENTITY_MAPPING.md)。
 - 规范化内容哈希、确定性的 `jcheng.device_snapshot.v1` 快照（可附带只收紧的
   安全覆盖）以及离线能力兼容性匹配。详见
   [docs/SOURCE_OF_TRUTH.md](docs/SOURCE_OF_TRUTH.md)。
@@ -64,15 +68,17 @@ jcheng-devices/
 ├── SCHEMA_OWNERSHIP.md        # Schema 归属、状态、消费方与提升触发条件
 ├── registry/
 │   ├── registry.yaml          # 显式索引
+│   ├── identity.yaml          # JCR 生态身份索引与别名
 │   ├── devices/               # 十个设备描述文件
 │   └── capabilities/          # 七个能力描述文件
 ├── src/jcheng_devices/
 │   ├── schemas/               # device-profile.v1、capability-profile.v1
 │   ├── registry.py            # 加载与交叉引用校验
+│   ├── identity.py            # JCR 身份校验与别名解析
 │   ├── hashing.py             # 规范化 YAML 与内容哈希
 │   ├── snapshot.py            # 部署快照与安全覆盖
 │   ├── compatibility.py       # 需求与快照的匹配
-│   └── cli.py                 # list / show / validate / digest / snapshot / compatibility
+│   └── cli.py                 # list / show / validate / digest / snapshot / compatibility / identity
 ├── tests/
 ├── docs/                      # 架构、Schema、真源与安全文档
 ├── assets/                    # 仅目录规范；未提交资产
@@ -100,6 +106,11 @@ jcheng-devices list
 jcheng-devices show hiwonder.armpi-ultra --json
 jcheng-devices digest
 
+# 查看或解析 JCR 生态身份（支持历史别名）。
+jcheng-devices identity list
+jcheng-devices identity check
+jcheng-devices identity resolve "ArmPi Ultra"
+
 # 生成仅以文件形式消费的部署快照。
 jcheng-devices snapshot hiwonder.armpi-ultra --json
 
@@ -115,7 +126,7 @@ bash scripts/check_repo_gate.sh
 
 | 结论 | 状态 | 证据 |
 |---|---|---|
-| 注册表、Schema、CLI 与交叉引用校验（离线） | 已验证（L0/L1，2026-11-30） | 125 项测试；[evidence/20261127_scaffold/](evidence/20261127_scaffold/README.md) |
+| 注册表、Schema、CLI 与交叉引用校验（离线） | 已验证（L0/L1，2026-12-02） | 149 项测试；[evidence/20261127_scaffold/](evidence/20261127_scaffold/README.md) |
 | 快照哈希与兼容性匹配 | 已验证（L0/L1，2026-11-28） | `tests/test_snapshot.py`、`tests/test_compatibility.py` |
 | ArmPi Ultra 参考设备事实 | 部分验证（2026-11-25） | `registry/devices/hiwonder.armpi-ultra.yaml`；系统验收与安全文档 |
 | PiPER X 与 AGX 夹爪官方厂商数据 | 已离线提取，`partial`（2026-11-28） | [evidence/20261128_agilex_piper_x/](evidence/20261128_agilex_piper_x/README.md) |

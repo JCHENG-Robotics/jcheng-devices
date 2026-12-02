@@ -31,15 +31,19 @@ for f in \
   capability.yaml \
   pyproject.toml \
   registry/registry.yaml \
+  registry/identity.yaml \
   src/jcheng_devices/cli.py \
   src/jcheng_devices/registry.py \
   src/jcheng_devices/hashing.py \
   src/jcheng_devices/snapshot.py \
   src/jcheng_devices/compatibility.py \
+  src/jcheng_devices/identity.py \
   src/jcheng_devices/schemas/device-profile.v1.schema.json \
   src/jcheng_devices/schemas/capability-profile.v1.schema.json \
   docs/ARCHITECTURE.md \
   docs/DEVICE_REGISTRY.md \
+  docs/JCR_NAMING_STANDARD.md \
+  docs/DEVICE_IDENTITY_MAPPING.md \
   docs/PROFILE_SCHEMA.md \
   docs/SOURCE_OF_TRUTH.md \
   docs/ASSET_LAYOUT.md \
@@ -58,6 +62,7 @@ for f in \
   tests/test_snapshot.py \
   tests/test_compatibility.py \
   tests/test_reference_devices.py \
+  tests/test_identity.py \
   scripts/check_repo_gate.sh \
   evidence/20261127_scaffold/README.md \
   .github/CODEOWNERS \
@@ -125,6 +130,7 @@ fi
 echo "== registry"
 PYTHONPATH="$ROOT/src" python3 -m jcheng_devices validate
 PYTHONPATH="$ROOT/src" python3 -m jcheng_devices digest
+PYTHONPATH="$ROOT/src" python3 -m jcheng_devices identity check
 
 echo "== tests"
 python3 -m pytest -q tests

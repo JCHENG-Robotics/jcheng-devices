@@ -18,6 +18,7 @@ import yaml
 
 from .compatibility import CompatibilityReport, load_requirements, match
 from .errors import LoadError
+from .identity import IdentityIndex
 from .registry import Registry
 from .snapshot import (
     SnapshotError,
@@ -101,6 +102,26 @@ def build_parser() -> argparse.ArgumentParser:
     )
     compatibility_parser.add_argument("--json", action="store_true", dest="as_json")
 
+    identity_parser = sub.add_parser(
+        "identity",
+        help="inspect or resolve JCR ecosystem identities",
+    )
+    identity_sub = identity_parser.add_subparsers(dest="identity_command", required=True)
+
+    identity_list = identity_sub.add_parser("list", help="list the identity index")
+    identity_list.add_argument("--json", action="store_true", dest="as_json")
+
+    identity_check = identity_sub.add_parser(
+        "check", help="validate identity uniqueness and device coverage"
+    )
+    identity_check.add_argument("--json", action="store_true", dest="as_json")
+
+    identity_resolve = identity_sub.add_parser(
+        "resolve", help="resolve an ecosystem id, device id or legacy alias"
+    )
+    identity_resolve.add_argument("name")
+    identity_resolve.add_argument("--json", action="store_true", dest="as_json")
+
     return parser
 
 
@@ -128,32 +149,38 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _digest(registry, args.as_json)
     if args.command == "snapshot":
         return _snapshot(registry, args)
+    if args.command == "identity":
+        return _identity(registry, args)
     print(f"error: unknown command {args.command}", file=sys.stderr)
     return 2
 
 
 def _validate(registry: Registry, as_json: bool) -> int:
+    index = IdentityIndex.load(registry)
+    issues = list(registry.issues)
+    if index is not None:
+        issues.extend(index.issues)
+    ok = not issues
     payload = {
-        "ok": registry.ok,
+        "ok": ok,
         "devices": len(registry.devices),
         "capabilities": len(registry.capabilities),
-        "issues": [issue.as_dict() for issue in registry.issues],
+        "identities": len(index.entries) if index is not None else 0,
+        "issues": [issue.as_dict() for issue in issues],
     }
     if as_json:
         print(json.dumps(payload, indent=2, sort_keys=True))
-    elif registry.ok:
+    elif ok:
         print(
             f"ok: {payload['devices']} devices, "
-            f"{payload['capabilities']} capabilities"
+            f"{payload['capabilities']} capabilities, "
+            f"{payload['identities']} identities"
         )
     else:
-        for issue in registry.issues:
+        for issue in issues:
             print(issue.render(), file=sys.stderr)
-        print(
-            f"failed: {len(registry.issues)} issue(s)",
-            file=sys.stderr,
-        )
-    return 0 if registry.ok else 1
+        print(f"failed: {len(issues)} issue(s)", file=sys.stderr)
+    return 0 if ok else 1
 
 
 def _list(registry: Registry, as_json: bool) -> int:
@@ -238,6 +265,68 @@ def _snapshot(registry: Registry, args: argparse.Namespace) -> int:
         print(f"error: cannot write {args.output}: {exc}", file=sys.stderr)
         return 2
     return 0
+
+
+def _identity(registry: Registry, args: argparse.Namespace) -> int:
+    index = IdentityIndex.load(registry)
+    if index is None:
+        print(
+            "error: registry/identity.yaml not found",
+            file=sys.stderr,
+        )
+        return 2
+
+    if args.identity_command == "check":
+        payload = {
+            "ok": index.ok,
+            "identities": len(index.entries),
+            "issues": [issue.as_dict() for issue in index.issues],
+        }
+        if args.as_json:
+            print(json.dumps(payload, indent=2, sort_keys=True))
+        elif index.ok:
+            print(f"ok: {payload['identities']} identities, every device covered")
+        else:
+            for issue in index.issues:
+                print(issue.render(), file=sys.stderr)
+            print(f"failed: {len(index.issues)} issue(s)", file=sys.stderr)
+        return 0 if index.ok else 1
+
+    # A broken index must not be a resolution source: list and resolve fail
+    # closed, exactly like validate.
+    if args.identity_command in ("list", "resolve") and not index.ok:
+        for issue in index.issues:
+            print(issue.render(), file=sys.stderr)
+        print(
+            f"failed: {len(index.issues)} identity issue(s); refusing to resolve",
+            file=sys.stderr,
+        )
+        return 1
+
+    if args.identity_command == "list":
+        rows = index.rows()
+        if args.as_json:
+            print(json.dumps(rows, indent=2, sort_keys=True))
+            return 0
+        for row in rows:
+            ref = row["device_ref"] or f"platform:{','.join(row['components'])}"
+            print(f"{row['ecosystem_id']}  {row['machine_id']}  {ref}")
+        return 0
+
+    if args.identity_command == "resolve":
+        try:
+            entry = index.resolve(args.name)
+        except KeyError as exc:
+            print(f"error: {exc.args[0]}", file=sys.stderr)
+            return 2
+        if args.as_json:
+            print(json.dumps(entry.as_dict(), indent=2, sort_keys=True))
+        else:
+            print(entry.ecosystem_id)
+        return 0
+
+    print(f"error: unknown identity command {args.identity_command}", file=sys.stderr)
+    return 2
 
 
 def _compatibility(args: argparse.Namespace) -> int:

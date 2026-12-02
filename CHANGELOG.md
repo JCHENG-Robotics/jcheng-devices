@@ -8,6 +8,18 @@ All notable changes to this project are documented here. Format based on
 
 ### Added
 
+- JCR ecosystem identity index `registry/identity.yaml` (standard
+  `JCR-NAMING-001`): twelve identities covering all ten registered devices plus
+  the `JCR-MMR-001` ArmPi Ultra and `JCR-MMR-002` K27 platforms, with
+  case-insensitive legacy alias resolution. Platform entries may carry a
+  `source` for another JCHENG project; it records provenance and adds no device
+  fact. Additive only — no device profile, schema, hash, ROS name, topic,
+  TF frame or runtime profile changed. New `jcheng_devices.identity` module,
+  `jcheng-devices identity list|check|resolve` CLI, and `tests/test_identity.py`
+  (24 tests, including duplicate-id, duplicate-claim, missing-coverage,
+  ambiguous-alias, bad-format and unknown-component negatives). `validate` now
+  also reports the identity count and fails on an identity-index issue. See
+  `docs/JCR_NAMING_STANDARD.md` and `docs/DEVICE_IDENTITY_MAPPING.md`.
 - `agilex.piper-x`: the candidate profile now carries official PiPER X data
   from the vendor manual V1.1.0, both official product pages, the CAN protocol
   manual and the official `agx_arm_urdf` / `agx_arm_ros` / `pyAgxArm` /
