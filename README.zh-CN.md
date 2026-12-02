@@ -31,7 +31,7 @@ v0.1.0 提供：
   AR5 系列与 AR5L/AR5R 两个单元。
 - 七个设备能力描述：机械臂位置控制与反馈、夹爪位置控制、底盘速度意图，以及
   RGB、深度与激光扫描数据流。
-- `device-profile.v1` 与 `capability-profile.v1` JSON Schema、离线校验器、
+- `device-profile.v1`/`v2` 与 `capability-profile.v1` JSON Schema、离线校验器、
   六个命令的 CLI 以及失败关闭的仓库门禁。
 - 规范化内容哈希、确定性的 `jcheng.device_snapshot.v1` 快照（可附带只收紧的
   安全覆盖）以及离线能力兼容性匹配。详见
@@ -67,7 +67,7 @@ jcheng-devices/
 │   ├── devices/               # 十个设备描述文件
 │   └── capabilities/          # 七个能力描述文件
 ├── src/jcheng_devices/
-│   ├── schemas/               # device-profile.v1、capability-profile.v1
+│   ├── schemas/               # device-profile.v1/v2、capability-profile.v1
 │   ├── registry.py            # 加载与交叉引用校验
 │   ├── hashing.py             # 规范化 YAML 与内容哈希
 │   ├── snapshot.py            # 部署快照与安全覆盖

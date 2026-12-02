@@ -1,4 +1,4 @@
-schema_version: 1
+schema_version: 2
 kind: device-profile
 id: rokae.ar5r
 display_name: Rokae AR5R (right arm)
@@ -12,7 +12,7 @@ description: >
   official AR-series product page supplies the family-level 7-DOF, payload,
   reach and force-control facts. No value is measured on the owner's unit, and
   no controller session, calibration or local asset exists in this workspace.
-profile_version: "0.2.0"
+profile_version: "0.3.0"
 vendor:
   name: Rokae
   product: AR5R
@@ -124,6 +124,17 @@ kinematics:
       max_velocity_deg_s: 240.0
       source: "Official AR5-5_07R-W4C4A2 URDF (rokae_ros2 main@d6a508c): [-1.0472, 1.0472] rad, 4.188790 rad/s; ROS 2 manual soft-limit table agrees; the product page states ±90° instead (see notes); not measured locally."
       verified: false
+protocol:
+  transport: ethernet_rt
+  addressing: sdk_index
+  source: "ROKAE AR-series product page and the ecosystem AR5 facts: xCoreSDK 1 kHz RT over IP, not EtherCAT."
+  verified: false
+controller:
+  kind: external
+  sdk: xCoreSDK
+  sdk_version: "0.7.1.ar_10"
+  source: "Ecosystem AR5 dossier and system R3f site facts; no local controller session in this repository."
+  verified: false
 capabilities:
   - arm.position_control
   - arm.joint_feedback

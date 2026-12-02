@@ -8,6 +8,15 @@ All notable changes to this project are documented here. Format based on
 
 ### Added
 
+- `device-profile.v2` (2026-12-02, R6): a repo-local superset of v1 that can
+  express `protocol` (`can`/`ethernet_rt`/`ethercat`/`serial` plus addressing
+  mode), `controller`, `node_map`, `safety_envelope`, `attachment`
+  (end effector → parent) and `mount`. `joints[].servo_id` becomes required
+  per joint only when `protocol.addressing == "servo_id"`. The registry
+  dispatches by `schema_version`, so v1 profiles remain loadable and a mixed
+  registry is supported. ArmPi Ultra, PiPER X, AR5/AR5L/AR5R and both grippers
+  are migrated; the chassis and sensor profiles stay v1. 9 v2 schema tests in
+  addition to the existing suite.
 - `agilex.piper-x`: the candidate profile now carries official PiPER X data
   from the vendor manual V1.1.0, both official product pages, the CAN protocol
   manual and the official `agx_arm_urdf` / `agx_arm_ros` / `pyAgxArm` /

@@ -11,7 +11,7 @@
 | Item | State | Evidence |
 |---|---|---|
 | Registry, ten device profiles, seven capability profiles | Complete (2026-11-27) | `registry/registry.yaml`; [evidence/20261127_scaffold/](evidence/20261127_scaffold/README.md) |
-| `device-profile.v1` and `capability-profile.v1` schemas | Complete | `src/jcheng_devices/schemas/`; `SCHEMA_OWNERSHIP.md` |
+| `device-profile.v1`/`v2` and `capability-profile.v1` schemas | Complete | `src/jcheng_devices/schemas/`; `SCHEMA_OWNERSHIP.md` |
 | Offline validator, CLI and deterministic digest | Complete | `src/jcheng_devices/`; `tests/` |
 | Canonical hashing, snapshot and safety overlay | Complete, offline (2026-11-28) | `hashing.py`, `snapshot.py`; `tests/test_hashing.py`, `tests/test_snapshot.py` |
 | Requirements/snapshot compatibility matching | Complete, offline (2026-11-28) | `compatibility.py`; `tests/test_compatibility.py`; `docs/SOURCE_OF_TRUTH.md` |

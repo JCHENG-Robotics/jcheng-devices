@@ -1,7 +1,7 @@
 # Schema ownership and consumers
 
-> Status: **repo-local v1.0** as of 2026-11-27. Both JSON Schemas in this
-> repository are repository-local documents. Neither is a `jcheng-interfaces`
+> Status: **repo-local v1.1** as of 2026-12-02. The JSON Schemas in this
+> repository are repository-local documents. None is a `jcheng-interfaces`
 > contract, and no other repository may parse or depend on them until an
 > interfaces proposal is accepted.
 
@@ -10,6 +10,7 @@
 | Schema file | Schema ID (`$id`) | Version | Status | Owner | Consumers | Promotion trigger |
 |---|---|---|---|---|---|---|
 | `src/jcheng_devices/schemas/device-profile.v1.schema.json` | `jcheng.device-profile.v1` | 1.0.0 | `repo-local` | `jcheng-devices` | none; planned `jcheng-simulation`, `jcheng-learning`, `jcheng-studio` | any consumer parses a device profile |
+| `src/jcheng_devices/schemas/device-profile.v2.schema.json` | `jcheng.device-profile.v2` | 2.0.0 | `repo-local` | `jcheng-devices` | none; planned `jcheng-system` profile review, `jcheng-simulation` | any consumer parses a v2 profile; a real protocol consumer |
 | `src/jcheng_devices/schemas/capability-profile.v1.schema.json` | `jcheng.capability-profile.v1` | 1.0.0 | `repo-local` | `jcheng-devices` | none; planned `jcheng-applications`, `jcheng-simulation` | any consumer matches capabilities from a profile |
 
 ## Rules

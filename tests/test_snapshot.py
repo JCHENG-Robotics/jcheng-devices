@@ -78,7 +78,7 @@ def test_snapshot_has_exactly_the_v1_fields(snapshot):
 
 def test_snapshot_provenance_matches_the_source_profile(snapshot):
     assert snapshot["source_device"] == "hiwonder.armpi-ultra"
-    assert snapshot["device_version"] == "0.1.0"
+    assert snapshot["device_version"] == "0.2.0"
     assert snapshot["source_hash"] == content_hash(PROFILE)
     assert snapshot["content_hash"] == artifact_content_hash(snapshot)
     assert snapshot["generated_by"] == GENERATED_BY

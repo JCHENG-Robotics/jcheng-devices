@@ -4,15 +4,17 @@
 > The schemas are repository-local. They are not ecosystem contracts until a
 > reviewed proposal is accepted in `jcheng-interfaces`.
 
-Two schema files describe the registry:
+Two device schema versions and one capability schema describe the registry:
 
 | Schema | File | Purpose |
 |---|---|---|
 | `jcheng.device-profile.v1` | `src/jcheng_devices/schemas/device-profile.v1.schema.json` | one physical device |
+| `jcheng.device-profile.v2` | `src/jcheng_devices/schemas/device-profile.v2.schema.json` | one physical device with protocol/controller/attachment facts |
 | `jcheng.capability-profile.v1` | `src/jcheng_devices/schemas/capability-profile.v1.schema.json` | what a device class can do |
 
-Both use JSON Schema draft 2020-12 and reject unknown properties. Schema
-validation runs before any semantic check.
+All use JSON Schema draft 2020-12 and reject unknown properties. Schema
+validation runs before any semantic check. The reader selects the device
+schema by `schema_version`; v1 profiles stay valid and are not rewritten.
 
 ## 1. Device profile
 
@@ -20,7 +22,7 @@ Required common fields:
 
 | Field | Type | Rule |
 |---|---|---|
-| `schema_version` | integer | `1` |
+| `schema_version` | integer | `1` or `2`; selects the device schema |
 | `kind` | string | `device-profile` |
 | `id` | string | `<vendor>.<slug>`, unique |
 | `display_name` | string | 1–120 characters |
@@ -46,6 +48,29 @@ Category-specific block, enforced by `if/then`:
 Optional `assets` maps `urdf`, `xacro`, `calibration` and `simulation` to
 repository-relative paths. Absolute paths and `..` are rejected by the schema.
 v0.1.0 registers no asset; see [ASSET_LAYOUT.md](ASSET_LAYOUT.md).
+
+### 1.1 v2 protocol blocks
+
+`device-profile.v2` keeps every v1 field and adds optional blocks. Each block
+carries `source` and `verified`; a copied fact stays `verified: false` until it
+is checked on the unit.
+
+| Block | Purpose | Key fields |
+|---|---|---|
+| `protocol` | how the device is addressed | `transport` (`can`, `ethernet_rt`, `ethercat`, `serial`), `addressing` (`servo_id`, `joint_index`, `sdk_index`, `device_id`), `bitrate_bps`, `can_fd`, `host`, `port`, `rt_period_us` |
+| `controller` | the control endpoint | `kind` (`integrated`, `external`, `sdk`), `model`, `sdk`, `sdk_version`, `endpoint` |
+| `node_map` | optional node/command map | `name`, `node_id`, `role` (`joint`, `io`, `gripper`, `controller`), `unit` |
+| `safety_envelope` | vendor-published limits, never a measured claim | `max_velocity_deg_s`, `max_acceleration_deg_s2`, `max_torque_nm`, `max_payload_kg`, `workspace_radius_m`, `joint_limit_margin_deg` |
+| `attachment` | end effector → parent device | `parent_id`, `interface` (`flange`, `can`, `ethernet`, `bus_servo`, `other`), `can_id`, `payload_kg` |
+| `mount` | frame and transform | `frame`, `parent_frame`, `xyz_m`, `rpy_rad` |
+
+`joints[].servo_id` is optional in v2. It becomes **required per joint** when
+`protocol.addressing == "servo_id"`; CAN arms addressed by joint index or an
+SDK index do not need it. The value is the bus-servo ID, not a vendor joint
+index and not a raw pulse value.
+
+The v2 schema is repository-local and is selected by `schema_version: 2`.
+Mixed v1/v2 registries are supported; a v1 profile does not gain v2 blocks.
 
 ## 2. Joint convention
 
