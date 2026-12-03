@@ -1,4 +1,4 @@
-schema_version: 1
+schema_version: 2
 kind: device-profile
 id: hiwonder.armpi-ultra
 display_name: ArmPi Ultra arm
@@ -10,7 +10,7 @@ description: >
   command cache, not a measurement. The arm is the first reference device of
   the ecosystem and is described here for planning, simulation configuration
   and capability matching, not to expose an execution surface.
-profile_version: "0.1.0"
+profile_version: "0.2.0"
 vendor:
   name: Hiwonder
   product: ArmPi Ultra
@@ -47,35 +47,50 @@ kinematics:
     source: "No measurement recorded in this repository."
   joints:
     - name: joint1
+      servo_id: 6
       role: shoulder_pan
       type: revolute
       limits: {min_deg: -103.2, max_deg: 103.2}
       source: "System robot profile, rad limits converted (1.8012 rad)."
       verified: false
     - name: joint2
+      servo_id: 5
       role: shoulder_lift
       type: revolute
       limits: {min_deg: -37.9, max_deg: 66.0}
       source: "System robot profile, rad limits converted (-0.6618..1.1519 rad)."
       verified: false
     - name: joint3
+      servo_id: 4
       role: elbow
       type: revolute
       limits: {min_deg: -103.2, max_deg: 0.0}
       source: "System robot profile, rad limits converted (-1.8012..0 rad)."
       verified: false
     - name: joint4
+      servo_id: 3
       role: wrist_pitch
       type: revolute
       limits: {min_deg: -91.2, max_deg: 91.2}
       source: "System robot profile, rad limits converted (1.5917 rad)."
       verified: false
     - name: joint5
+      servo_id: 2
       role: wrist_roll
       type: revolute
       limits: {min_deg: -91.2, max_deg: 88.8}
       source: "System robot profile, rad limits converted (-1.5917..1.5499 rad)."
       verified: false
+protocol:
+  transport: serial
+  addressing: servo_id
+  source: "System robot profile configs/robots/armpi_ultra/profile.yaml: bus servo IDs 6,5,4,3,2 for joint1-5; vendor image."
+  verified: true
+controller:
+  kind: integrated
+  model: "vendor bus-servo controller"
+  source: "Vendor runtime image armpi-ultra:flatten-20261125; no local controller session."
+  verified: false
 capabilities:
   - arm.position_control
   - arm.joint_feedback

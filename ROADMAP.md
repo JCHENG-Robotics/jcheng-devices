@@ -1,17 +1,20 @@
 # jcheng-devices roadmap
 
-> Status: **v0.1.0 plus unreleased offline additions** as of 2026-11-30. The
+> Status: **v0.2.0 release candidate** as of 2026-12-03. The
 > offline registry, schemas, validator, hashing/snapshot and compatibility
 > matching are in place, and PiPER X/AGX/AR5 carry official `partial` vendor
-> data. No adapter, runtime or hardware integration exists, and no profile is
-> hardware-verified.
+> data. `device-profile.v2` is protocol-aware (transport/addressing,
+> controller, node map, safety envelope, attachment, mount) and the registry
+> keeps v1 loadable. No adapter, runtime or hardware integration exists, and no
+> profile is hardware-verified.
 
 ## Current state
 
 | Item | State | Evidence |
 |---|---|---|
 | Registry, ten device profiles, seven capability profiles | Complete (2026-11-27) | `registry/registry.yaml`; [evidence/20261127_scaffold/](evidence/20261127_scaffold/README.md) |
-| `device-profile.v1` and `capability-profile.v1` schemas | Complete | `src/jcheng_devices/schemas/`; `SCHEMA_OWNERSHIP.md` |
+| `device-profile.v1`/`v2` and `capability-profile.v1` schemas | Complete | `src/jcheng_devices/schemas/`; `SCHEMA_OWNERSHIP.md`; `tests/test_device_profile_v2.py` |
+| Protocol-aware `device-profile.v2` migration (R6) | Complete, offline (2026-12-02) | ArmPi Ultra, PiPER X, AR5/AR5L/AR5R and both grippers migrated; chassis/sensors remain v1; `tests/test_device_profile_v2.py` |
 | Offline validator, CLI and deterministic digest | Complete | `src/jcheng_devices/`; `tests/` |
 | Canonical hashing, snapshot and safety overlay | Complete, offline (2026-11-28) | `hashing.py`, `snapshot.py`; `tests/test_hashing.py`, `tests/test_snapshot.py` |
 | Requirements/snapshot compatibility matching | Complete, offline (2026-11-28) | `compatibility.py`; `tests/test_compatibility.py`; `docs/SOURCE_OF_TRUTH.md` |
@@ -75,7 +78,7 @@
 - `jcheng-interfaces` `>=0.3,<0.4`; contract hash
   `sha256:8bc92d18a503ec54db443596eec232b5117f4c6d510f7493d4e107b93a5d3358`
   (v0.3.0).
-- `jcheng-system` API `>=0.2,<0.4`. v0.1.0 uses none of it; the range is
+- `jcheng-system` API `>=0.1,<0.2`. v0.2.0 uses none of it; the range is
   declarative. The system's `robot-profile.v2` remains the runtime authority.
 - Any cross-repository interface change requires a contract review in
   `jcheng-interfaces` first. Device profile schemas stay repository-local until

@@ -15,7 +15,12 @@ from typing import Any
 
 from .errors import Issue, LoadError
 from .loading import canonical_json, load_yaml
-from .validation import CAPABILITY_SCHEMA, DEVICE_SCHEMA, schema_issues
+from .validation import (
+    CAPABILITY_SCHEMA,
+    DEVICE_SCHEMA,
+    device_schema_name,
+    schema_issues,
+)
 
 CATEGORIES = ("arm", "mobile_base", "end_effector", "sensor", "teleop_device")
 DEVICE_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*\.[a-z0-9][a-z0-9-]*$")
@@ -388,6 +393,8 @@ def _load_profile(
             )
         )
 
+    if expected_kind == "device-profile":
+        schema_name = device_schema_name(profile)
     for issue in schema_issues(profile, schema_name):
         where = f"{expected_id}:{issue.path}" if issue.path else expected_id
         issues.append(Issue(issue.code, issue.message, where))

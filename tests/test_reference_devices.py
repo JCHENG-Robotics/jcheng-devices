@@ -70,7 +70,7 @@ def test_armpi_profile_defers_runtime_authority_to_the_system_profile():
 def test_piper_profile_cites_the_official_sources():
     profile = _profile("agilex.piper-x")
     assert profile["data_status"] == "partial"
-    assert profile["profile_version"] == "0.2.0"
+    assert profile["profile_version"] == "0.3.0"
     assert "kb.agilex.ai" in profile["vendor"]["source"]
     assert "agx_arm_urdf" in profile["vendor"]["source"]
     assert any(
@@ -251,7 +251,7 @@ def test_rokae_ar5_left_and_right_carry_official_unit_data():
     ):
         assert profile["status"] == "planned"
         assert profile["data_status"] == "partial"
-        assert profile["profile_version"] == "0.2.0"
+        assert profile["profile_version"] == "0.3.0"
         assert profile["vendor"]["product"] == product
         assert model in profile["vendor"]["source"]
         assert "zh-Hans" in profile["vendor"]["url"]

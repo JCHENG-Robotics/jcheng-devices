@@ -1,4 +1,4 @@
-schema_version: 1
+schema_version: 2
 kind: device-profile
 id: agilex.piper-x
 display_name: AgileX PiPER X
@@ -12,7 +12,7 @@ description: >
   and the official MIT/LGPL repositories at pinned commits. No PiPER X
   hardware is present in this workspace, so no value was measured locally and
   nothing here is a safety envelope.
-profile_version: "0.2.0"
+profile_version: "0.3.0"
 vendor:
   name: AgileX
   product: PiPER X
@@ -130,6 +130,23 @@ kinematics:
       max_velocity_deg_s: 225.0
       source: "Limit: tighter of URDF/pyAgxArm preset ±170° and manual ±165°; velocity: manual §1.2 225°/s (URDF declares 5 rad/s)."
       verified: false
+protocol:
+  transport: can
+  addressing: joint_index
+  bitrate_bps: 1000000
+  source: "AgileX PiPER X manual V1.1.0 section 6 and the official CAN protocol manual; CAN 2.0B at 1 Mbps."
+  verified: false
+controller:
+  kind: integrated
+  sdk: pyAgxArm
+  sdk_version: "d90e234ba8e408cfa964b38aa9120b3131fc9f85"
+  source: "Official pyAgxArm repository and PiPER X manual; controller is integrated in the arm base."
+  verified: false
+safety_envelope:
+  max_payload_kg: 1.5
+  workspace_radius_m: 0.66959
+  source: "Vendor-published rated payload and working radius (manual V1.1.0 section 1.2); not measured locally."
+  verified: false
 capabilities:
   - arm.position_control
   - arm.joint_feedback

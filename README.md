@@ -8,9 +8,12 @@ offline validator that checks identity, schema, cross-references and
 verification markers. It describes devices; it never opens one, joins a
 runtime graph, commands motion or bypasses `jcheng-system`.
 
-> Status: **Experimental** as of 2026-11-30. Version 0.1.0 plus unreleased
-> offline additions. Offline validation only: no device has been opened by this
-> repository and no profile is hardware-verified. PiPER X, the AGX gripper and
+> Status: **Experimental** as of 2026-12-03. Version 0.2.0 (release
+> candidate; independent release QA pending). Offline validation only: no device has been opened by this
+> repository and no profile is hardware-verified. `device-profile.v2` adds
+> protocol-aware transport/addressing, controller, node-map, safety-envelope,
+> attachment and mount blocks; the registry dispatches by `schema_version` and
+> keeps v1 loadable. PiPER X, the AGX gripper and
 > the AR5 family now carry official vendor data with `data_status: partial`;
 > they remain candidate or planned profiles.
 > English canonical; the Chinese README is a translation.
@@ -20,7 +23,7 @@ runtime graph, commands motion or bypasses `jcheng-system`.
 | Item | This repository |
 |---|---|
 | Layer | L3 |
-| Inputs | `registry/registry.yaml`; `registry/identity.yaml`; device and capability profile YAML; two bundled JSON schemas |
+| Inputs | `registry/registry.yaml`; `registry/identity.yaml`; device and capability profile YAML; three bundled JSON schemas |
 | Outputs | validated profile data, deterministic listings, a registry digest |
 | Hardware access | `none` (`capability.yaml`) |
 | Owned devices | none — device I/O stays with `jcheng-system` |
@@ -35,7 +38,7 @@ What v0.1.0 provides:
 - Seven device capability profiles covering arm position control and feedback,
   gripper position control, chassis velocity intent, and RGB, depth and laser
   scan streams.
-- `device-profile.v1` and `capability-profile.v1` JSON Schemas, an offline
+- `device-profile.v1`/`v2` and `capability-profile.v1` JSON Schemas, an offline
   validator, a seven-command CLI and a fail-closed repository gate.
 - A JCR ecosystem identity index (`registry/identity.yaml`) that maps every
   registered device to a stable `JCR-*` identity and resolves legacy aliases,
@@ -82,7 +85,7 @@ jcheng-devices/
 │   ├── devices/               # ten device profiles
 │   └── capabilities/          # seven capability profiles
 ├── src/jcheng_devices/
-│   ├── schemas/               # device-profile.v1, capability-profile.v1
+│   ├── schemas/               # device-profile.v1/v2, capability-profile.v1
 │   ├── registry.py            # loading and cross-reference checks
 │   ├── identity.py            # JCR identity validation and alias resolution
 │   ├── hashing.py             # canonical YAML and content hash

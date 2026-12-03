@@ -59,7 +59,7 @@ def test_contract_hash_and_ranges():
     contract = MANIFEST["contract"]
     assert set(contract) == {"interfaces", "contract_hash", "system_api"}
     assert contract["interfaces"] == ">=0.3,<0.4"
-    assert contract["system_api"] == ">=0.2,<0.4"
+    assert contract["system_api"] == ">=0.1,<0.2"
     assert re.fullmatch(r"sha256:[0-9a-f]{64}", contract["contract_hash"])
     assert contract["contract_hash"] == CONTRACT_HASH
 
@@ -106,6 +106,7 @@ def test_document_set_exists():
         "pyproject.toml",
         "registry/registry.yaml",
         "src/jcheng_devices/schemas/device-profile.v1.schema.json",
+        "src/jcheng_devices/schemas/device-profile.v2.schema.json",
         "src/jcheng_devices/schemas/capability-profile.v1.schema.json",
         "docs/ARCHITECTURE.md",
         "docs/DEVICE_REGISTRY.md",

@@ -62,7 +62,7 @@ vendor packages or the network.
 | `src/jcheng_devices/loading.py` | YAML loading and canonical JSON |
 | `src/jcheng_devices/errors.py` | fatal load errors and validation issues |
 | `src/jcheng_devices/cli.py` | `list`, `show`, `validate`, `digest`, `snapshot`, `compatibility`, `identity` |
-| `src/jcheng_devices/schemas/` | `device-profile.v1`, `capability-profile.v1` |
+| `src/jcheng_devices/schemas/` | `device-profile.v1`/`v2`, `capability-profile.v1` |
 | `registry/` | the data under validation |
 
 ## 4. Invariants

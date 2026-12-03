@@ -1,10 +1,12 @@
 # Acceptance report
 
-> Status: **pass** as of 2026-11-30 for v0.1.0 plus the unreleased offline
-> additions (hashing/snapshot, compatibility matching, official PiPER X/AGX/AR5
-> data records).
+> Status: **pass** as of 2026-12-02 for the v0.1.0 evidence set. The v0.2.0
+> release candidate reuses that evidence (hashing/snapshot, compatibility
+> matching, official PiPER X/AGX/AR5 data records, protocol-aware
+> `device-profile.v2`); independent release QA is pending.
 > Operator: Kewei (Jericho) Cheng. Reviewer: pending.
-> Scope: the offline registry, both profile schemas, the validator/CLI, the
+> Scope: the offline registry, the profile schemas (device-profile v1/v2,
+> capability-profile v1), the validator/CLI, the
 > snapshot/compatibility layer and the repository gate. This report covers L0
 > and L1 only.
 > No motion command was sent and no device was opened.
@@ -14,7 +16,7 @@
 | Gate | Command | Level | Result | Evidence |
 |---|---|---|---|---|
 | Contract / static | `bash scripts/check_repo_gate.sh` | L0 | pass | [evidence/20261127_scaffold/gate.txt](evidence/20261127_scaffold/gate.txt) |
-| Unit / integration (offline) | `python3 -m pytest -q tests` | L1 | pass — 125 tests (local run 2026-11-30) | `tests/` |
+| Unit / integration (offline) | `python3 -m pytest -q tests` | L1 | pass — 134 tests (local run 2026-12-02) | `tests/` |
 | Registry validation | `jcheng-devices validate` | L0 | pass | [evidence/20261127_scaffold/gate.txt](evidence/20261127_scaffold/gate.txt) |
 | Snapshot / compatibility | `python3 -m pytest -q tests/test_snapshot.py tests/test_compatibility.py` | L1 | pass | `tests/test_snapshot.py`, `tests/test_compatibility.py` |
 | Mock integration | — | L2 | not applicable | No mock runtime or adapter exists in v0.1.0. |
@@ -38,6 +40,9 @@
 | Snapshot provenance is deterministic and the safety overlay only tightens | L1 | `tests/test_snapshot.py` |
 | Compatibility matching reports unknown/missing capabilities, parameter conflicts and version/hash mismatches as errors | L1 | `tests/test_compatibility.py` |
 | PiPER X, AGX gripper and AR5/AR5L/AR5R vendor data were extracted and cross-checked offline | L0 | `evidence/20261128_agilex_piper_x/README.md`; `evidence/20261128_rokae_ar5/README.md` |
+| `device-profile.v2` validates protocol/addressing, controller, node map, safety envelope, attachment and mount; `servo_id` is required only for `servo_id` addressing | L1 | `src/jcheng_devices/schemas/device-profile.v2.schema.json`; `tests/test_device_profile_v2.py` (9 tests) |
+| The registry dispatches by `schema_version` and keeps v1 profiles loadable | L1 | `src/jcheng_devices/registry.py`; `tests/test_device_profile_v2.py`; `tests/test_registry.py` |
+| ArmPi Ultra, PiPER X, AR5/AR5L/AR5R and both grippers migrate to v2; chassis and sensors stay v1 | L1 | `registry/devices/`; `tests/test_profiles.py` |
 | The contract pin is interfaces v0.3.0 (`sha256:8bc92d18…`) | L0 | `capability.yaml`; `tests/test_contract.py` |
 
 ## 3. Not verified
@@ -52,6 +57,7 @@
 | M10 range, field of view and scan rate | Device not connected | The planned envelope may not match the delivered unit |
 | URDF/Xacro and calibration assets | Not copied in v0.1.0 | Simulation and back-projection cannot use this repository yet |
 | Cross-vendor compatibility matrix | M2 in progress; only requirements/snapshot matching is implemented | Cross-device reuse is not fully validated |
+| Protocol, controller, node-map and safety-envelope values | Declarative v2 fields; none is read from a live bus or commissioned controller by this repository | A profile may describe a transport or envelope the deployed unit does not implement |
 | Adapter contract and mock | M3 not started | No executable boundary exists yet |
 | Integration with system or simulation | M4 not started | Profiles are documentation only |
 
