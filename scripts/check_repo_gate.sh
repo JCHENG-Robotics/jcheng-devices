@@ -87,19 +87,29 @@ if grep -RIqE \
   fail=1
 fi
 
-# No recordings, weights or binary meshes in the tree.
-if find . -path ./.git -prune -o \
-    \( -name '*.pt' -o -name '*.onnx' -o -name '*.engine' \
-       -o -name '*.bag' -o -name '*.mcap' -o -name '*.db3' \
-       -o -name '*.mp4' -o -name '*.avi' \
-       -o -name '*.stl' -o -name '*.STL' -o -name '*.dae' -o -name '*.glb' \) -print \
-    | grep -q .; then
+# Files git would carry: tracked plus untracked-but-not-ignored. Local capture
+# artifacts that .gitignore already excludes cannot enter history and are not
+# scanned (a stray recording in the working tree is a workspace problem, not a
+# repository one).
+repo_files() {
+  git -C "${ROOT}" ls-files -z --cached --others --exclude-standard
+}
+
+# No recordings, weights or binary meshes among the files git would carry.
+if repo_files | tr '\0' '\n' \
+    | grep -qE '\.(pt|onnx|engine|bag|mcap|db3|mp4|avi|mjpeg|mjpg|stl|STL|dae|glb)$'; then
   echo "ERROR: recordings, weights or binary meshes found; keep them outside the repository." >&2
   fail=1
 fi
 
 # No oversized files (catches accidental blobs before they enter history).
-big="$(find . -path ./.git -prune -o -type f -size +5M -print)"
+big="$(
+  repo_files | while IFS= read -r -d '' f; do
+    if [[ -f "$f" && "$(stat -c%s "$f")" -gt 5242880 ]]; then
+      printf '%s\n' "$f"
+    fi
+  done
+)"
 if [[ -n "$big" ]]; then
   echo "ERROR: files larger than 5 MB:" >&2
   echo "$big" >&2

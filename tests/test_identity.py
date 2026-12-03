@@ -73,7 +73,7 @@ def test_the_repository_index_is_valid_and_covers_every_device():
     index = IdentityIndex.load(registry)
     assert index is not None
     assert index.ok, [issue.render() for issue in index.issues]
-    assert len(index.entries) == 12
+    assert len(index.entries) == 14
     for device_id in registry.devices:
         assert index.identity_for_device(device_id) is not None
 
@@ -90,6 +90,27 @@ def test_resolve_accepts_ecosystem_id_machine_id_device_id_and_alias():
     assert index.resolve("k27-control").ecosystem_id == "JCR-MMR-002"
     assert index.resolve("k27_dual_arm").ecosystem_id == "JCR-MMR-002"
     assert index.resolve("jcr-mmr-002").ecosystem_id == "JCR-MMR-002"
+
+
+def test_the_piper_x_platform_keeps_two_units_of_one_profile():
+    """A twin-arm platform must not need a second permanent id for the twin."""
+
+    entry = IdentityIndex.load(Registry.load(ROOT)).resolve("bi_piper_follower")
+    assert entry.kind == "platform"
+    assert entry.components == ("agilex.piper-x", "agilex.agx-gripper")
+    arms = [unit for unit in entry.units if unit.device_ref == "agilex.piper-x"]
+    assert [(unit.role, unit.count) for unit in arms] == [("left", 1), ("right", 1)]
+    grippers = [unit for unit in entry.units if unit.device_ref == "agilex.agx-gripper"]
+    assert [(unit.role, unit.count) for unit in grippers] == [("gripper", 2)]
+
+
+def test_an_asset_identity_has_no_device_profile():
+    entry = IdentityIndex.load(Registry.load(ROOT)).resolve("Jetson Thor")
+    assert entry.kind == "asset"
+    assert entry.device_ref is None
+    assert entry.components == ()
+    assert entry.category == "EDGE"
+    assert entry.source is not None
 
 
 def test_the_k27_platform_records_its_source_and_components():
@@ -319,7 +340,7 @@ def test_cli_identity_check_passes():
     assert result.returncode == 0, result.stderr
     payload = json.loads(result.stdout)
     assert payload["ok"] is True
-    assert payload["identities"] == 12
+    assert payload["identities"] == 14
 
 
 def test_cli_identity_resolve_prints_the_ecosystem_id():
@@ -339,4 +360,141 @@ def test_cli_validate_reports_the_identity_count():
     assert result.returncode == 0, result.stderr
     payload = json.loads(result.stdout)
     assert payload["ok"] is True
-    assert payload["identities"] == 12
+    assert payload["identities"] == 14
+
+
+# -- component units, asset kind and category mapping ---------------------
+
+
+def _platform_entry(components: list, ecosystem_id: str = "JCR-MMR-009") -> dict:
+    return {
+        "ecosystem_id": ecosystem_id,
+        "kind": "platform",
+        "components": components,
+        "source": "unit test",
+    }
+
+
+def test_two_units_of_one_profile_with_distinct_roles_are_accepted(tmp_path):
+    root = _tmp_registry(tmp_path)
+    _write_identity(
+        root,
+        [
+            _real_entry("hiwonder.armpi-ultra"),
+            _real_entry("hiwonder.armpi-ultra-gripper"),
+            _real_entry("hiwonder.armpi-ultra-chassis"),
+            _platform_entry(
+                [
+                    {"device_ref": "hiwonder.armpi-ultra", "role": "left"},
+                    {"device_ref": "hiwonder.armpi-ultra", "role": "right"},
+                ]
+            ),
+        ],
+    )
+    result = _index(root)
+    assert not [issue for issue in result.issues if issue.code in ("components", "role", "duplicate")]
+    entry = result.entries["JCR-MMR-009"]
+    assert entry.components == ("hiwonder.armpi-ultra",)
+    assert [unit.role for unit in entry.units] == ["left", "right"]
+
+
+def test_the_same_component_and_role_twice_is_rejected(tmp_path):
+    root = _tmp_registry(tmp_path)
+    _write_identity(
+        root,
+        [
+            _real_entry("hiwonder.armpi-ultra"),
+            _real_entry("hiwonder.armpi-ultra-gripper"),
+            _real_entry("hiwonder.armpi-ultra-chassis"),
+            _platform_entry(
+                [
+                    {"device_ref": "hiwonder.armpi-ultra", "role": "left"},
+                    {"device_ref": "hiwonder.armpi-ultra", "role": "left"},
+                ]
+            ),
+        ],
+    )
+    result = _index(root)
+    assert any(issue.code == "duplicate" for issue in result.issues)
+
+
+def test_an_unknown_component_key_is_rejected(tmp_path):
+    root = _tmp_registry(tmp_path)
+    _write_identity(
+        root,
+        [
+            _real_entry("hiwonder.armpi-ultra"),
+            _real_entry("hiwonder.armpi-ultra-gripper"),
+            _real_entry("hiwonder.armpi-ultra-chassis"),
+            _platform_entry(
+                [{"device_ref": "hiwonder.armpi-ultra", "side": "left"}]
+            ),
+        ],
+    )
+    assert any(issue.code == "schema" for issue in _index(root).issues)
+
+
+def test_a_bad_role_or_count_is_rejected(tmp_path):
+    root = _tmp_registry(tmp_path)
+    _write_identity(
+        root,
+        [
+            _real_entry("hiwonder.armpi-ultra"),
+            _real_entry("hiwonder.armpi-ultra-gripper"),
+            _real_entry("hiwonder.armpi-ultra-chassis"),
+            _platform_entry([{"device_ref": "hiwonder.armpi-ultra", "role": "Left Arm"}]),
+        ],
+    )
+    assert any(issue.code == "role" for issue in _index(root).issues)
+
+    _write_identity(
+        root,
+        [
+            _real_entry("hiwonder.armpi-ultra"),
+            _real_entry("hiwonder.armpi-ultra-gripper"),
+            _real_entry("hiwonder.armpi-ultra-chassis"),
+            _platform_entry([{"device_ref": "hiwonder.armpi-ultra", "count": 0}]),
+        ],
+    )
+    assert any(issue.code == "components" for issue in _index(root).issues)
+
+
+def test_a_device_category_must_match_the_profile_category(tmp_path):
+    root = _tmp_registry(tmp_path)
+    entry = _real_entry("hiwonder.armpi-ultra-chassis")
+    entry["ecosystem_id"] = "JCR-ARM-009"
+    _write_identity(root, [entry])
+    issues = _index(root).issues
+    assert any(issue.code == "category" for issue in issues)
+
+
+def test_a_platform_or_asset_id_cannot_be_a_device(tmp_path):
+    root = _tmp_registry(tmp_path)
+    entry = _real_entry("hiwonder.armpi-ultra")
+    entry["ecosystem_id"] = "JCR-EDGE-009"
+    _write_identity(root, [entry])
+    assert any(issue.code == "category" for issue in _index(root).issues)
+
+
+def test_an_asset_needs_a_source_and_notes(tmp_path):
+    root = _tmp_registry(tmp_path)
+    _write_identity(
+        root,
+        [
+            {"ecosystem_id": "JCR-EDGE-009", "kind": "asset"},
+        ],
+    )
+    codes = {issue.code for issue in _index(root).issues}
+    assert "source" in codes
+    assert "notes" in codes
+
+
+def test_an_asset_may_not_carry_a_device_ref(tmp_path):
+    root = _tmp_registry(tmp_path)
+    entry = _real_entry("hiwonder.armpi-ultra")
+    entry["ecosystem_id"] = "JCR-EDGE-009"
+    entry["kind"] = "asset"
+    entry["source"] = "unit test"
+    entry["notes"] = "a compute unit with no profile"
+    _write_identity(root, [entry])
+    assert any(issue.code == "kind" for issue in _index(root).issues)

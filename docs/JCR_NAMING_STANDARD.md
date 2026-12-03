@@ -1,6 +1,6 @@
 # JCR naming standard
 
-> Status: **Experimental** as of 2026-12-02, standard `JCR-NAMING-001`, v0.1.0.
+> Status: **Experimental** as of 2026-12-03, standard `JCR-NAMING-001`, v0.2.0.
 > Owner: `jcheng-devices` (ecosystem device identity). This standard introduces
 > no device fact and no runtime surface.
 
@@ -44,18 +44,30 @@ hardware identity, and a runtime name is never rewritten just to look uniform.
 JCR-<CATEGORY>-<NNN>
 ```
 
-| Category | Meaning | Example |
-|---|---|---|
-| `ARM` | serial manipulator arm | `JCR-ARM-001` |
-| `MOB` | mobile base | `JCR-MOB-001` |
-| `MMR` | integrated mobile manipulator platform | `JCR-MMR-001` |
-| `TEL` | teleoperation input device | `JCR-TEL-001` |
-| `VIS` | perception device (camera, LiDAR) | `JCR-VIS-001` |
-| `EDGE` | edge compute unit | `JCR-EDGE-001` |
-| `STA` | operator workstation | `JCR-STA-001` |
-| `EE` | end effector | `JCR-EE-001` |
-| `SIM` | simulation platform | `JCR-SIM-001` |
-| `CTL` | controller | `JCR-CTL-001` |
+| Category | Kind | Profile category | Example |
+|---|---|---|---|
+| `ARM` | device | `arm` | `JCR-ARM-001` |
+| `MOB` | device | `mobile_base` | `JCR-MOB-001` |
+| `MMR` | platform | — (composite) | `JCR-MMR-001` |
+| `TEL` | device | `teleop_device` | `JCR-TEL-001` |
+| `VIS` | device | `sensor` | `JCR-VIS-001` |
+| `EDGE` | asset | — (no profile) | `JCR-EDGE-001` |
+| `STA` | asset | — (no profile) | `JCR-STA-001` |
+| `EE` | device | `end_effector` | `JCR-EE-001` |
+| `SIM` | platform | — (composite) | `JCR-SIM-001` |
+| `CTL` | asset | — (no profile) | `JCR-CTL-001` |
+
+The category fixes the kind, and the kind fixes what the entry may point at:
+
+| Kind | Points at | Required | Forbidden |
+|---|---|---|---|
+| `device` | one `registry/devices/*.yaml` profile whose `category` matches the table above | `device_ref` | `components`, `source` |
+| `platform` | two or more component units | `components` | `device_ref` |
+| `asset` | nothing — an index-only unit such as a compute host | `source`, `notes` (≥10 chars) | `device_ref`, `components` |
+
+An `asset` exists because the profile schema has no compute category. It records
+*that* the unit exists and where the claim comes from; it adds no capability, no
+runtime surface and no safety envelope.
 
 Rules:
 
@@ -77,6 +89,41 @@ Rules:
    confirmed. Leave it unregistered and record the gap. If the owner confirms
    the platform but not its form factor, ask before allocating a permanent id.
 
+### 3.1 Component units and roles
+
+A platform lists component **units**. A unit is a device reference, optionally
+with a `role` and a `count`:
+
+```yaml
+components:
+  - device_ref: agilex.piper-x
+    role: left
+  - device_ref: agilex.piper-x
+    role: right
+  - device_ref: agilex.agx-gripper
+    role: gripper
+    count: 2
+```
+
+- `role` is a label **inside one platform** (`^[a-z][a-z0-9_]{0,15}$`), not an id.
+  Two units of the same model share one hardware identity and are told apart by
+  role; the second unit does **not** get its own `JCR-*` id (rule 6 is about not
+  sharing an id between models, not about forbidding a twin in a platform).
+- `count` (integer, 1…16) collapses identical units that carry the same role.
+- The same `device_ref` may appear twice only with distinct roles. A repeated
+  `(device_ref, role)` pair is a validation error; use `count`.
+- A bare string component stays legal for a single unit with no meaningful role.
+- Roles are neither aliases nor ids: they never resolve through
+  `identity resolve`, and they never appear in a dataset, a topic or a profile.
+
+### 3.2 What an asset is not
+
+An asset is not a device, a capability or a deployment. Registering
+`JCR-EDGE-001` does not claim the host's CPU, memory, OS image or drivers, and
+does not admit it to any runtime plane. When a compute unit later needs
+hardware facts (for example a pinned kernel or a thermal envelope), that needs a
+proper profile and its own schema discussion — not an asset entry.
+
 ROS 2 names are **not** required to follow this grammar. ROS 2 topics, services,
 actions, nodes, namespaces and TF frames keep their existing legal names; the
 mapping lives in this index and in configuration, not in a rename.
@@ -87,8 +134,12 @@ mapping lives in this index and in configuration, not in a rename.
 registry:
 
 - a `device` entry's `device_ref` must be an id already listed in
-  `registry/registry.yaml`; a `platform` entry lists `components` (registered
-  device ids) and may carry a `source`;
+  `registry/registry.yaml`, and that profile's `category` must match the
+  identity category;
+- a `platform` entry lists `components` (registered device ids, optionally with
+  `role` and `count`) and may carry a `source`;
+- an `asset` entry carries a `category` (`EDGE`/`STA`/`CTL`), a `source` and
+  `notes`, and points at nothing;
 - the profile remains the single source of truth for vendor, model, limits,
   capabilities and verification;
 - the index adds no fact, no capability and no runtime surface;
@@ -136,7 +187,13 @@ reference, not by rewriting them.
 5. Run `python3 -m jcheng_devices identity check` and
    `python3 -m jcheng_devices validate`; run the repository gate.
 6. For a composite platform, add a `kind: platform` entry with `components`;
-   do not collapse several devices into one device id.
+   do not collapse several devices into one device id. Give each unit a `role`
+   when the platform holds two units of one model, and use `count` for
+   identical units with a shared role.
+7. For a unit with no device profile (a compute host, a workstation, a
+   controller), add a `kind: asset` entry with a `source` and `notes`. Do not
+   point it at an arm, base, sensor or end-effector profile to "fill" the
+   `device_ref` field.
 
 ## 8. Deprecation and retirement
 

@@ -1,6 +1,6 @@
 # Device identity mapping
 
-> Status: **Experimental** as of 2026-12-02, standard `JCR-NAMING-001`, v0.1.0.
+> Status: **Experimental** as of 2026-12-03, standard `JCR-NAMING-001`, v0.2.0.
 > Canonical index: [`registry/identity.yaml`](../registry/identity.yaml).
 > This document explains and reports the index; it is not a second source of
 > device facts.
@@ -15,6 +15,8 @@ rows authorises a rename of a vendor field, ROS name or runtime profile.
 |---|---|---|---|---|---|---|---|---|
 | `JCR-MMR-001` | `jcr-mmr-001` | platform | components below | ArmPi Ultra | Hiwonder / ArmPi Ultra | mobile manipulator | platform | alias only |
 | `JCR-MMR-002` | `jcr-mmr-002` | platform | `rokae.ar5l`, `rokae.ar5r` | K27 | JCHENG project / `k27-control` | mobile manipulator | external project (owner) | alias only |
+| `JCR-MMR-003` | `jcr-mmr-003` | platform | 2× `agilex.piper-x`, 2× `agilex.agx-gripper` | PiPER X dual-arm | AgileX / PiPER X + AGX | bimanual capture platform | candidate (no unit serial read) | alias only |
+| `JCR-EDGE-001` | `jcr-edge-001` | asset | — (no profile) | NVIDIA Jetson AGX Thor | NVIDIA / Jetson Thor | edge compute | asset, unverified | alias only |
 | `JCR-ARM-001` | `jcr-arm-001` | device | `hiwonder.armpi-ultra` | ArmPi Ultra arm | Hiwonder / ArmPi Ultra | arm | reference | alias only |
 | `JCR-ARM-002` | `jcr-arm-002` | device | `agilex.piper-x` | AgileX PiPER X | AgileX / PiPER X | arm | candidate | alias only |
 | `JCR-ARM-003` | `jcr-arm-003` | device | `rokae.ar5` | Rokae AR5 (family reference) | Rokae / AR5 | arm | planned | alias only |
@@ -31,10 +33,28 @@ units are `JCR-ARM-004` (`rokae.ar5l`) and `JCR-ARM-005` (`rokae.ar5r`). Because
 an ecosystem id is permanent, `JCR-ARM-003` is documented as model/family level
 and must not be bound to a unit without a new allocation.
 
-`JCR-MMR-001` components: `hiwonder.armpi-ultra`,
-`hiwonder.armpi-ultra-gripper`, `hiwonder.armpi-ultra-chassis`. The Raspberry Pi
-5 host is described inside the arm profile (`hardware.compute`); it is not a
-separate registered device and therefore has no `JCR-EDGE-*` id yet.
+`JCR-MMR-001` components: `hiwonder.armpi-ultra` (role `arm`),
+`hiwonder.armpi-ultra-gripper` (role `gripper`),
+`hiwonder.armpi-ultra-chassis` (role `chassis`). The Raspberry Pi 5 host is
+described inside the arm profile (`hardware.compute`); it is not a separate
+registered device and therefore still has no `JCR-EDGE-*` id. That is a known
+gap, not an omission: an asset entry adds no compute fact, so registering it
+would only label a profile field that already exists.
+
+`JCR-MMR-003` is the dual-PiPER X bimanual capture platform read from the 5090
+working tree on 2026-12-03. It is the first platform that holds **two units of
+one model**: both arms are `agilex.piper-x` and are told apart by role
+(`left`/`right`), so no second permanent id is invented for the twin (standard
+§3.1). The two AGX grippers share role `gripper` with `count: 2`. No unit serial,
+zero offset or sign has been read, so no deployment binding is claimed; the
+adapter contract behind the assembly is a proposal in `jcheng-interfaces` and is
+unverified on hardware. The paired corpus labels `left_*` on the physically
+right arm — consumers map by index, never by the literal left/right.
+
+`JCR-EDGE-001` is the Jetson AGX Thor hosting that platform. It is an `asset`:
+the profile schema has no compute category, so the entry records that the unit
+exists and where the claim comes from (file reads on 5090), and adds no
+capability, runtime surface or safety envelope.
 
 `JCR-MMR-002` is the K27 project platform, confirmed by the owner on 2026-12-02
 as another JCHENG project. Its components are the registered AR5L/AR5R arms;
@@ -99,6 +119,8 @@ decision or a device fact, so they are left as-is and recorded here.
 - `python3 -m jcheng_devices identity resolve <name>` — deterministic resolution.
 - `python3 -m jcheng_devices validate` — registry plus identity, one exit code.
 - `python3 -m pytest -q tests/test_identity.py` — negative cases: duplicate id,
+  duplicate component role, unknown component key, bad role/count, category
+  mismatch between a JCR id and its profile, asset without source or notes,
   duplicate device claim, missing coverage, ambiguous alias, alias shadowing an
   id, bad format, unknown/misspelled key, kind-inapplicable field, unknown
   platform component, and a non-mapping YAML document.

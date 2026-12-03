@@ -8,6 +8,32 @@ All notable changes to this project are documented here. Format based on
 
 ### Added
 
+- Identity standard **v0.2.0** (`docs/JCR_NAMING_STANDARD.md`): the index can now
+  express the cases it previously could not, without inventing ids.
+  - **Component units**: a platform's `components` may be mappings with `role`
+    and `count`. Two units of one model stay one hardware identity and are told
+    apart by role, so a twin-arm platform no longer collides with rule 6. A
+    repeated `(device_ref, role)` is rejected; `count` (1…16) collapses identical
+    units. Roles are labels inside one platform, never ids or aliases.
+  - **`kind: asset`** for `EDGE`/`STA`/`CTL`: an index-only unit with no device
+    profile (the profile schema has no compute category). An asset needs a
+    `source` and `notes`, and may not carry `device_ref` or `components`.
+  - **Category↔profile mapping is enforced**: an `ARM` identity must point at an
+    `arm` profile, `MOB`→`mobile_base`, `EE`→`end_effector`, `VIS`→`sensor`,
+    `TEL`→`teleop_device`; `MMR`/`SIM` are platform-only. A mismatch is an error,
+    not a warning.
+  - `identity list` prints `asset:<CATEGORY>` for assets instead of `platform:`.
+  - CLI JSON gains `category` and `units`; `components` still lists distinct
+    device refs, so existing consumers keep working.
+- `JCR-MMR-003`: the dual-PiPER X bimanual capture platform read from the 5090
+  working tree (two `agilex.piper-x` units, roles `left`/`right`; two
+  `agilex.agx-gripper` with `count: 2`). No unit serial, zero offset or sign was
+  read, so no deployment binding is claimed.
+- `JCR-EDGE-001`: the NVIDIA Jetson AGX Thor hosting that platform, registered as
+  an asset with its source; it adds no capability or runtime surface.
+- `tests/test_identity.py`: eight more tests (twin units, duplicate role, unknown
+  component key, bad role/count, category mismatch, platform/asset ids used as
+  devices, asset without source/notes, asset with a `device_ref`). 34 tests total.
 - JCR ecosystem identity index `registry/identity.yaml` (standard
   `JCR-NAMING-001`): twelve identities covering all ten registered devices plus
   the `JCR-MMR-001` ArmPi Ultra and `JCR-MMR-002` K27 platforms, with

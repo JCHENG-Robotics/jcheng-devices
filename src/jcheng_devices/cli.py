@@ -309,7 +309,12 @@ def _identity(registry: Registry, args: argparse.Namespace) -> int:
             print(json.dumps(rows, indent=2, sort_keys=True))
             return 0
         for row in rows:
-            ref = row["device_ref"] or f"platform:{','.join(row['components'])}"
+            if row["device_ref"]:
+                ref = row["device_ref"]
+            elif row["kind"] == "asset":
+                ref = f"asset:{row['category']}"
+            else:
+                ref = f"platform:{','.join(row['components'])}"
             print(f"{row['ecosystem_id']}  {row['machine_id']}  {ref}")
         return 0
 

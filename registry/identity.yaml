@@ -10,9 +10,16 @@
 #   - ecosystem_id is JCR-<CATEGORY>-<NNN>, upper case, stable forever.
 #   - device_ref must equal an id in registry/registry.yaml.
 #   - every registered device has exactly one device identity (coverage).
-#   - a platform lists its component device ids; it is not a device profile.
-#   - a platform may carry a source (project/repo/config path) for provenance;
-#     a source never adds a device fact, capability or runtime surface.
+#   - a platform lists its component units; it is not a device profile.
+#     A component is a device_ref, optionally with `role` and `count`: role tells
+#     two units of the same profile apart (a twin-arm platform) and is a label
+#     inside one platform, not an id. No second unit gets a permanent id.
+#   - an asset (EDGE/STA/CTL) is a unit with no device profile in this registry,
+#     such as a compute host. It needs a source and notes; it adds no capability.
+#   - a platform or asset may carry a source (project/repo/config path) for
+#     provenance; a source never adds a device fact, capability or runtime surface.
+#   - a device identity's category must match its profile category:
+#     ARM->arm, MOB->mobile_base, EE->end_effector, VIS->sensor, TEL->teleop_device.
 #   - legacy_aliases are historical or runtime names that resolve to the
 #     identity. They are unique across the index and never replace the original
 #     hardware name in the profile.
@@ -28,9 +35,12 @@ identities:
   - ecosystem_id: JCR-MMR-001
     kind: platform
     components:
-      - hiwonder.armpi-ultra
-      - hiwonder.armpi-ultra-gripper
-      - hiwonder.armpi-ultra-chassis
+      - device_ref: hiwonder.armpi-ultra
+        role: arm
+      - device_ref: hiwonder.armpi-ultra-gripper
+        role: gripper
+      - device_ref: hiwonder.armpi-ultra-chassis
+        role: chassis
     legacy_aliases:
       - ArmPi Ultra
       - armpi_ultra
@@ -45,8 +55,10 @@ identities:
   - ecosystem_id: JCR-MMR-002
     kind: platform
     components:
-      - rokae.ar5l
-      - rokae.ar5r
+      - device_ref: rokae.ar5l
+        role: left
+      - device_ref: rokae.ar5r
+        role: right
     source: "ERCS/k27-control-r366-sdk; RESS_0.8.6/src/k27-control/config/hardware"
     legacy_aliases:
       - K27
@@ -62,6 +74,34 @@ identities:
       registered device and is not described here. This entry asserts no
       limits, capabilities or hardware facts; K27 code and the
       `jcheng.k27_event_stream_*` protocol keep their names.
+
+  # -- platform: PiPER X dual-arm capture/训练平台 (5090) ------------------
+  - ecosystem_id: JCR-MMR-003
+    kind: platform
+    components:
+      - device_ref: agilex.piper-x
+        role: left
+      - device_ref: agilex.piper-x
+        role: right
+      - device_ref: agilex.agx-gripper
+        role: gripper
+        count: 2
+    source: "ums-5090 rjx/piper_x + wyt/piper_kit/dsrl_real + wyt/refs/thor_drivers (read 2026-12-03)"
+    legacy_aliases:
+      - PiPER X dual-arm
+      - bi_piper
+      - bi_piper_follower
+    notes: >
+      Two physical PiPER X units driven as one bimanual assembly for pi0.5 /
+      RL-token data capture, hosted on JCR-EDGE-001. The twin units share one
+      hardware identity `agilex.piper-x` and are told apart by role, not by a
+      per-unit id: no unit serial or zero offset has been read, so no deployment
+      binding is claimed. The adapter contract behind this assembly (14
+      normalised keys, 0..100 gripper reading, the 4.0/6.0/0.4 slew triad,
+      hold/disconnect semantics) is recorded as a proposal in jcheng-interfaces
+      and is unverified on hardware. The paired corpus labels `left_*` on the
+      physically right arm; consumers must map by index. This entry asserts no
+      limits, capabilities or feed rates.
 
   # -- arms ---------------------------------------------------------------
   - ecosystem_id: JCR-ARM-001
@@ -150,3 +190,19 @@ identities:
       - M10
       - lslidar/m10
     notes: Planned; LiDAR is not connected in v0.1.0.
+
+  # -- compute (index-only assets: no device profile in this registry) -----
+  - ecosystem_id: JCR-EDGE-001
+    kind: asset
+    source: "ums-5090 wyt/refs/thor/ENV.md + run_piper_rollout.sh (read 2026-12-03)"
+    legacy_aliases:
+      - Jetson Thor
+      - Thor
+      - agx-thor
+    notes: >
+      NVIDIA Jetson AGX Thor unit hosting the dual-PiPER X bimanual stack
+      (JCR-MMR-003). Registered as an asset because the profile schema has no
+      compute category: the unit has no arm, base, sensor or end-effector
+      profile, and this entry adds no capability or runtime surface. The
+      environment is recorded from files only (LeRobot 0.7.1 on Python 3.12,
+      FP16 inference); nothing was measured on the unit.
