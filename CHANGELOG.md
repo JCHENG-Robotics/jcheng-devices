@@ -6,6 +6,12 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+### Fixed
+
+- `capability.yaml` declared `system_api: ">=0.2,<0.4"`, which excludes the
+  current system API version `0.1.0`. Corrected to `>=0.1,<0.2` (REVR-01 C-01).
+  No device profile, schema, hash or runtime behaviour changed.
+
 ### Added
 
 - `device-profile.v2` (2026-12-02, R6): a repo-local superset of v1 that can
