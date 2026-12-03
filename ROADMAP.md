@@ -5,8 +5,9 @@
 > matching are in place, and PiPER X/AGX/AR5 carry official `partial` vendor
 > data. `device-profile.v2` is protocol-aware (transport/addressing,
 > controller, node map, safety envelope, attachment, mount) and the registry
-> keeps v1 loadable. No adapter, runtime or hardware integration exists, and no
-> profile is hardware-verified.
+> keeps v1 loadable. JCR identity standard v0.2.0 adds component roles,
+> `kind: asset` and a required category↔profile match. No adapter, runtime or
+> hardware integration exists, and no profile is hardware-verified.
 
 ## Current state
 
@@ -19,6 +20,7 @@
 | Canonical hashing, snapshot and safety overlay | Complete, offline (2026-11-28) | `hashing.py`, `snapshot.py`; `tests/test_hashing.py`, `tests/test_snapshot.py` |
 | Requirements/snapshot compatibility matching | Complete, offline (2026-11-28) | `compatibility.py`; `tests/test_compatibility.py`; `docs/SOURCE_OF_TRUTH.md` |
 | Repository gate and CI | Complete | `scripts/check_repo_gate.sh`; `.github/workflows/ci.yml` |
+| JCR identity index and naming standard v0.2.0 | Complete, offline (2026-12-03) | `registry/identity.yaml`; `src/jcheng_devices/identity.py`; `tests/test_identity.py` (34 tests); `docs/JCR_NAMING_STANDARD.md` |
 | ArmPi Ultra reference profiles (arm, gripper, chassis, D435i) | In progress — partially verified facts only | `registry/devices/hiwonder.*`, `registry/devices/intel.realsense-d435i.yaml` |
 | PiPER X candidate profile | Candidate — official vendor data `partial`, not hardware-verified | `registry/devices/agilex.piper-x.yaml`; [evidence/20261128_agilex_piper_x/](evidence/20261128_agilex_piper_x/README.md) |
 | AGX gripper candidate profile | Candidate — official vendor data `partial`, not hardware-verified | `registry/devices/agilex.agx-gripper.yaml`; same evidence record |

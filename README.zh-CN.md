@@ -7,12 +7,14 @@
 它只描述设备；从不打开设备、不加入运行时图、不发送运动命令，也不绕过
 `jcheng-system`。
 
-> 状态：**实验性**，截至 2026-12-02。版本 0.1.0，另有未发布的离线增量。
-> 仅离线校验：本仓库尚未打开任何设备，也没有任何描述文件通过实机验证。
-> `device-profile.v2` 增加协议感知的传输/寻址、控制器、节点映射、安全包络、
-> 末端附着与安装块；registry 按 `schema_version` 分派并保留 v1 可加载。
-> PiPER X、AGX 夹爪与 AR5 系列现已记录官方厂商数据（`data_status: partial`），
-> 但仍属候选或规划描述。
+> 状态：**实验性**，截至 2026-12-03。版本 0.2.0（release candidate，独立发布
+> QA 待完成）。仅离线校验：本仓库尚未打开任何设备，也没有任何描述文件通过实机
+> 验证。`device-profile.v2` 增加协议感知的传输/寻址、控制器、节点映射、安全
+> 包络、末端附着与安装块；registry 按 `schema_version` 分派并保留 v1 可加载。
+> JCR 身份标准 **v0.2.0**（JCR-NAMING-001）增加组件角色、`kind: asset` 类与
+> 强制类别↔描述匹配，并登记双 PiPER X 平台（`JCR-MMR-003`）及其 AGX Thor
+> 主机（`JCR-EDGE-001`）。PiPER X、AGX 夹爪与 AR5 系列现已记录官方厂商数据
+> （`data_status: partial`），但仍属候选或规划描述。
 > 本文为英文主文档的中文对照；如有歧义，以英文版为准。
 
 ## 范围与边界
@@ -36,7 +38,9 @@ v0.1.0 提供：
 - `device-profile.v1`/`v2` 与 `capability-profile.v1` JSON Schema、离线校验器、
   七个命令的 CLI 以及失败关闭的仓库门禁。
 - JCR 生态身份索引（`registry/identity.yaml`）：把每个已注册设备映射到稳定的
-  `JCR-*` 身份并解析历史别名，不改写厂商字段或运行时名称。详见
+  `JCR-*` 身份并解析历史别名，不改写厂商字段或运行时名称。标准 v0.2.0 增加
+  多单元平台的组件角色/数量、无设备描述的算力单元的 `kind: asset` 类，以及
+  强制的类别↔描述匹配。详见
   [docs/JCR_NAMING_STANDARD.md](docs/JCR_NAMING_STANDARD.md) 与
   [docs/DEVICE_IDENTITY_MAPPING.md](docs/DEVICE_IDENTITY_MAPPING.md)。
 - 规范化内容哈希、确定性的 `jcheng.device_snapshot.v1` 快照（可附带只收紧的
@@ -128,7 +132,9 @@ bash scripts/check_repo_gate.sh
 
 | 结论 | 状态 | 证据 |
 |---|---|---|
-| 注册表、Schema、CLI 与交叉引用校验（离线） | 已验证（L0/L1，2026-12-02） | 149 项测试；[evidence/20261127_scaffold/](evidence/20261127_scaffold/README.md) |
+| 注册表、Schema、CLI 与交叉引用校验（离线） | 已验证（L0/L1，2026-12-03） | 168 项测试；[evidence/20261127_scaffold/](evidence/20261127_scaffold/README.md) |
+| JCR 身份索引、别名与类别↔描述匹配 | 已验证（L0/L1，2026-12-03） | `registry/identity.yaml`；`tests/test_identity.py`（34 项测试）；[docs/JCR_NAMING_STANDARD.md](docs/JCR_NAMING_STANDARD.md) |
+| JCR 身份索引、别名与类别↔描述匹配 | 已验证（L0/L1，2026-12-03） | `registry/identity.yaml`；`tests/test_identity.py`（34 项测试）；[docs/JCR_NAMING_STANDARD.md](docs/JCR_NAMING_STANDARD.md) |
 | 快照哈希与兼容性匹配 | 已验证（L0/L1，2026-11-28） | `tests/test_snapshot.py`、`tests/test_compatibility.py` |
 | ArmPi Ultra 参考设备事实 | 部分验证（2026-11-25） | `registry/devices/hiwonder.armpi-ultra.yaml`；系统验收与安全文档 |
 | PiPER X 与 AGX 夹爪官方厂商数据 | 已离线提取，`partial`（2026-11-28） | [evidence/20261128_agilex_piper_x/](evidence/20261128_agilex_piper_x/README.md) |
