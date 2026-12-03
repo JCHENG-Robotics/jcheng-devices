@@ -31,15 +31,19 @@ for f in \
   capability.yaml \
   pyproject.toml \
   registry/registry.yaml \
+  registry/identity.yaml \
   src/jcheng_devices/cli.py \
   src/jcheng_devices/registry.py \
   src/jcheng_devices/hashing.py \
   src/jcheng_devices/snapshot.py \
   src/jcheng_devices/compatibility.py \
+  src/jcheng_devices/identity.py \
   src/jcheng_devices/schemas/device-profile.v1.schema.json \
   src/jcheng_devices/schemas/capability-profile.v1.schema.json \
   docs/ARCHITECTURE.md \
   docs/DEVICE_REGISTRY.md \
+  docs/JCR_NAMING_STANDARD.md \
+  docs/DEVICE_IDENTITY_MAPPING.md \
   docs/PROFILE_SCHEMA.md \
   docs/SOURCE_OF_TRUTH.md \
   docs/ASSET_LAYOUT.md \
@@ -58,6 +62,7 @@ for f in \
   tests/test_snapshot.py \
   tests/test_compatibility.py \
   tests/test_reference_devices.py \
+  tests/test_identity.py \
   scripts/check_repo_gate.sh \
   evidence/20261127_scaffold/README.md \
   .github/CODEOWNERS \
@@ -82,19 +87,29 @@ if grep -RIqE \
   fail=1
 fi
 
-# No recordings, weights or binary meshes in the tree.
-if find . -path ./.git -prune -o \
-    \( -name '*.pt' -o -name '*.onnx' -o -name '*.engine' \
-       -o -name '*.bag' -o -name '*.mcap' -o -name '*.db3' \
-       -o -name '*.mp4' -o -name '*.avi' \
-       -o -name '*.stl' -o -name '*.STL' -o -name '*.dae' -o -name '*.glb' \) -print \
-    | grep -q .; then
+# Files git would carry: tracked plus untracked-but-not-ignored. Local capture
+# artifacts that .gitignore already excludes cannot enter history and are not
+# scanned (a stray recording in the working tree is a workspace problem, not a
+# repository one).
+repo_files() {
+  git -C "${ROOT}" ls-files -z --cached --others --exclude-standard
+}
+
+# No recordings, weights or binary meshes among the files git would carry.
+if repo_files | tr '\0' '\n' \
+    | grep -qE '\.(pt|onnx|engine|bag|mcap|db3|mp4|avi|mjpeg|mjpg|stl|STL|dae|glb)$'; then
   echo "ERROR: recordings, weights or binary meshes found; keep them outside the repository." >&2
   fail=1
 fi
 
 # No oversized files (catches accidental blobs before they enter history).
-big="$(find . -path ./.git -prune -o -type f -size +5M -print)"
+big="$(
+  repo_files | while IFS= read -r -d '' f; do
+    if [[ -f "$f" && "$(stat -c%s "$f")" -gt 5242880 ]]; then
+      printf '%s\n' "$f"
+    fi
+  done
+)"
 if [[ -n "$big" ]]; then
   echo "ERROR: files larger than 5 MB:" >&2
   echo "$big" >&2
@@ -125,6 +140,7 @@ fi
 echo "== registry"
 PYTHONPATH="$ROOT/src" python3 -m jcheng_devices validate
 PYTHONPATH="$ROOT/src" python3 -m jcheng_devices digest
+PYTHONPATH="$ROOT/src" python3 -m jcheng_devices identity check
 
 echo "== tests"
 python3 -m pytest -q tests

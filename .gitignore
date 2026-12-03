@@ -13,6 +13,8 @@ log/
 *.mcap
 *.db3
 *.mp4
+*.mjpeg
+*.mjpg
 *.avi
 *.pt
 *.onnx

@@ -23,7 +23,7 @@ runtime graph, commands motion or bypasses `jcheng-system`.
 | Item | This repository |
 |---|---|
 | Layer | L3 |
-| Inputs | `registry/registry.yaml`; device and capability profile YAML; three bundled JSON schemas |
+| Inputs | `registry/registry.yaml`; `registry/identity.yaml`; device and capability profile YAML; three bundled JSON schemas |
 | Outputs | validated profile data, deterministic listings, a registry digest |
 | Hardware access | `none` (`capability.yaml`) |
 | Owned devices | none — device I/O stays with `jcheng-system` |
@@ -39,7 +39,12 @@ What v0.1.0 provides:
   gripper position control, chassis velocity intent, and RGB, depth and laser
   scan streams.
 - `device-profile.v1`/`v2` and `capability-profile.v1` JSON Schemas, an offline
-  validator, a six-command CLI and a fail-closed repository gate.
+  validator, a seven-command CLI and a fail-closed repository gate.
+- A JCR ecosystem identity index (`registry/identity.yaml`) that maps every
+  registered device to a stable `JCR-*` identity and resolves legacy aliases,
+  without renaming a vendor field or a runtime name. See
+  [docs/JCR_NAMING_STANDARD.md](docs/JCR_NAMING_STANDARD.md) and
+  [docs/DEVICE_IDENTITY_MAPPING.md](docs/DEVICE_IDENTITY_MAPPING.md).
 - Canonical content hashing, deterministic `jcheng.device_snapshot.v1` files
   with an optional stricter-only safety overlay, and offline capability
   compatibility matching. See [docs/SOURCE_OF_TRUTH.md](docs/SOURCE_OF_TRUTH.md).
@@ -76,15 +81,17 @@ jcheng-devices/
 ├── SCHEMA_OWNERSHIP.md        # schema owner, status, consumers, promotion triggers
 ├── registry/
 │   ├── registry.yaml          # explicit index
+│   ├── identity.yaml          # JCR ecosystem identity index and aliases
 │   ├── devices/               # ten device profiles
 │   └── capabilities/          # seven capability profiles
 ├── src/jcheng_devices/
 │   ├── schemas/               # device-profile.v1/v2, capability-profile.v1
 │   ├── registry.py            # loading and cross-reference checks
+│   ├── identity.py            # JCR identity validation and alias resolution
 │   ├── hashing.py             # canonical YAML and content hash
 │   ├── snapshot.py            # deployment snapshot and safety overlay
 │   ├── compatibility.py       # requirements versus snapshot matching
-│   └── cli.py                 # list / show / validate / digest / snapshot / compatibility
+│   └── cli.py                 # list / show / validate / digest / snapshot / compatibility / identity
 ├── tests/
 ├── docs/                      # architecture, schemas, source of truth, safety
 ├── assets/                    # layout only; no asset committed
@@ -112,6 +119,11 @@ jcheng-devices list
 jcheng-devices show hiwonder.armpi-ultra --json
 jcheng-devices digest
 
+# Inspect or resolve JCR ecosystem identities (alias-aware).
+jcheng-devices identity list
+jcheng-devices identity check
+jcheng-devices identity resolve "ArmPi Ultra"
+
 # Generate a file-only deployment snapshot.
 jcheng-devices snapshot hiwonder.armpi-ultra --json
 
@@ -128,7 +140,7 @@ exits `1` on any issue and `2` when the registry cannot be read at all.
 
 | Claim | Status | Evidence |
 |---|---|---|
-| Registry, schemas, CLI and cross-reference checks validate offline | Verified (L0/L1, 2026-11-30) | 125 tests; [evidence/20261127_scaffold/](evidence/20261127_scaffold/README.md) |
+| Registry, schemas, CLI and cross-reference checks validate offline | Verified (L0/L1, 2026-12-02) | 149 tests; [evidence/20261127_scaffold/](evidence/20261127_scaffold/README.md) |
 | Snapshot hashing and compatibility matching | Verified (L0/L1, 2026-11-28) | `tests/test_snapshot.py`, `tests/test_compatibility.py` |
 | ArmPi Ultra reference device facts | Partially verified (2026-11-25) | `registry/devices/hiwonder.armpi-ultra.yaml`; system acceptance and safety documents |
 | PiPER X and AGX gripper official vendor data | Extracted offline, `partial` (2026-11-28) | [evidence/20261128_agilex_piper_x/](evidence/20261128_agilex_piper_x/README.md) |
