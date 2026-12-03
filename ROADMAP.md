@@ -1,6 +1,6 @@
 # jcheng-devices roadmap
 
-> Status: **v0.1.0 plus unreleased offline additions** as of 2026-12-02. The
+> Status: **v0.2.0 release candidate** as of 2026-12-03. The
 > offline registry, schemas, validator, hashing/snapshot and compatibility
 > matching are in place, and PiPER X/AGX/AR5 carry official `partial` vendor
 > data. `device-profile.v2` is protocol-aware (transport/addressing,
@@ -78,7 +78,7 @@
 - `jcheng-interfaces` `>=0.3,<0.4`; contract hash
   `sha256:8bc92d18a503ec54db443596eec232b5117f4c6d510f7493d4e107b93a5d3358`
   (v0.3.0).
-- `jcheng-system` API `>=0.2,<0.4`. v0.1.0 uses none of it; the range is
+- `jcheng-system` API `>=0.1,<0.2`. v0.2.0 uses none of it; the range is
   declarative. The system's `robot-profile.v2` remains the runtime authority.
 - Any cross-repository interface change requires a contract review in
   `jcheng-interfaces` first. Device profile schemas stay repository-local until
