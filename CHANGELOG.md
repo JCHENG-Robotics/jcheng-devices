@@ -6,6 +6,8 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-03
+
 ### Fixed
 
 - `capability.yaml` declared `system_api: ">=0.2,<0.4"`, which excludes the

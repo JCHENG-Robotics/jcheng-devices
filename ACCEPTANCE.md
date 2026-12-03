@@ -1,8 +1,9 @@
 # Acceptance report
 
-> Status: **pass** as of 2026-12-02 for v0.1.0 plus the unreleased offline
-> additions (hashing/snapshot, compatibility matching, official PiPER X/AGX/AR5
-> data records, protocol-aware `device-profile.v2`).
+> Status: **pass** as of 2026-12-02 for the v0.1.0 evidence set. The v0.2.0
+> release candidate reuses that evidence (hashing/snapshot, compatibility
+> matching, official PiPER X/AGX/AR5 data records, protocol-aware
+> `device-profile.v2`); independent release QA is pending.
 > Operator: Kewei (Jericho) Cheng. Reviewer: pending.
 > Scope: the offline registry, the profile schemas (device-profile v1/v2,
 > capability-profile v1), the validator/CLI, the

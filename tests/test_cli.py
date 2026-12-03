@@ -34,7 +34,7 @@ def _run(*args: str, root: Path | None = None) -> subprocess.CompletedProcess:
 def test_version():
     result = _run("--version")
     assert result.returncode == 0
-    assert result.stdout.strip() == "0.1.0"
+    assert result.stdout.strip() == "0.2.0"
 
 
 def test_validate_reports_ok_as_json():

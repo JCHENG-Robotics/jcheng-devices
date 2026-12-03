@@ -8,8 +8,8 @@ offline validator that checks identity, schema, cross-references and
 verification markers. It describes devices; it never opens one, joins a
 runtime graph, commands motion or bypasses `jcheng-system`.
 
-> Status: **Experimental** as of 2026-12-02. Version 0.1.0 plus unreleased
-> offline additions. Offline validation only: no device has been opened by this
+> Status: **Experimental** as of 2026-12-03. Version 0.2.0 (release
+> candidate; independent release QA pending). Offline validation only: no device has been opened by this
 > repository and no profile is hardware-verified. `device-profile.v2` adds
 > protocol-aware transport/addressing, controller, node-map, safety-envelope,
 > attachment and mount blocks; the registry dispatches by `schema_version` and
