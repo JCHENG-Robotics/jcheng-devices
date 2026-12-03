@@ -13,7 +13,10 @@ runtime graph, commands motion or bypasses `jcheng-system`.
 > repository and no profile is hardware-verified. `device-profile.v2` adds
 > protocol-aware transport/addressing, controller, node-map, safety-envelope,
 > attachment and mount blocks; the registry dispatches by `schema_version` and
-> keeps v1 loadable. PiPER X, the AGX gripper and
+> keeps v1 loadable. JCR identity standard **v0.2.0** (JCR-NAMING-001) adds
+> component roles, the `kind: asset` class and a required category↔profile
+> match, and registers the dual-PiPER X platform (`JCR-MMR-003`) and its AGX
+> Thor host (`JCR-EDGE-001`). PiPER X, the AGX gripper and
 > the AR5 family now carry official vendor data with `data_status: partial`;
 > they remain candidate or planned profiles.
 > English canonical; the Chinese README is a translation.
@@ -42,7 +45,10 @@ What v0.1.0 provides:
   validator, a seven-command CLI and a fail-closed repository gate.
 - A JCR ecosystem identity index (`registry/identity.yaml`) that maps every
   registered device to a stable `JCR-*` identity and resolves legacy aliases,
-  without renaming a vendor field or a runtime name. See
+  without renaming a vendor field or a runtime name. Standard v0.2.0 adds
+  component roles/counts for multi-unit platforms, an `kind: asset` class for
+  compute units without a device profile, and a required category↔profile
+  match. See
   [docs/JCR_NAMING_STANDARD.md](docs/JCR_NAMING_STANDARD.md) and
   [docs/DEVICE_IDENTITY_MAPPING.md](docs/DEVICE_IDENTITY_MAPPING.md).
 - Canonical content hashing, deterministic `jcheng.device_snapshot.v1` files
@@ -140,7 +146,8 @@ exits `1` on any issue and `2` when the registry cannot be read at all.
 
 | Claim | Status | Evidence |
 |---|---|---|
-| Registry, schemas, CLI and cross-reference checks validate offline | Verified (L0/L1, 2026-12-02) | 149 tests; [evidence/20261127_scaffold/](evidence/20261127_scaffold/README.md) |
+| Registry, schemas, CLI and cross-reference checks validate offline | Verified (L0/L1, 2026-12-03) | 168 tests; [evidence/20261127_scaffold/](evidence/20261127_scaffold/README.md) |
+| JCR identity index, aliases and category↔profile match | Verified (L0/L1, 2026-12-03) | `registry/identity.yaml`; `tests/test_identity.py` (34 tests); [docs/JCR_NAMING_STANDARD.md](docs/JCR_NAMING_STANDARD.md) |
 | Snapshot hashing and compatibility matching | Verified (L0/L1, 2026-11-28) | `tests/test_snapshot.py`, `tests/test_compatibility.py` |
 | ArmPi Ultra reference device facts | Partially verified (2026-11-25) | `registry/devices/hiwonder.armpi-ultra.yaml`; system acceptance and safety documents |
 | PiPER X and AGX gripper official vendor data | Extracted offline, `partial` (2026-11-28) | [evidence/20261128_agilex_piper_x/](evidence/20261128_agilex_piper_x/README.md) |
