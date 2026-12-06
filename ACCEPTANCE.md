@@ -1,9 +1,10 @@
 # Acceptance report
 
-> Status: **pass** as of 2026-12-02 for the v0.1.0 evidence set. The v0.2.0
+> Status: **pass** as of 2026-12-03 for the v0.1.0 evidence set. The v0.2.0
 > release candidate reuses that evidence (hashing/snapshot, compatibility
 > matching, official PiPER X/AGX/AR5 data records, protocol-aware
-> `device-profile.v2`); independent release QA is pending.
+> `device-profile.v2`, JCR identity standard v0.2.0); independent release QA is
+> pending.
 > Operator: Kewei (Jericho) Cheng. Reviewer: pending.
 > Scope: the offline registry, the profile schemas (device-profile v1/v2,
 > capability-profile v1), the validator/CLI, the
@@ -16,7 +17,8 @@
 | Gate | Command | Level | Result | Evidence |
 |---|---|---|---|---|
 | Contract / static | `bash scripts/check_repo_gate.sh` | L0 | pass | [evidence/20261127_scaffold/gate.txt](evidence/20261127_scaffold/gate.txt) |
-| Unit / integration (offline) | `python3 -m pytest -q tests` | L1 | pass — 134 tests (local run 2026-12-02) | `tests/` |
+| Unit / integration (offline) | `python3 -m pytest -q tests` | L1 | pass — 168 tests (local run 2026-12-03) | `tests/` |
+| Identity index validation | `jcheng-devices identity check` | L0 | pass | `registry/identity.yaml`; `tests/test_identity.py` |
 | Registry validation | `jcheng-devices validate` | L0 | pass | [evidence/20261127_scaffold/gate.txt](evidence/20261127_scaffold/gate.txt) |
 | Snapshot / compatibility | `python3 -m pytest -q tests/test_snapshot.py tests/test_compatibility.py` | L1 | pass | `tests/test_snapshot.py`, `tests/test_compatibility.py` |
 | Mock integration | — | L2 | not applicable | No mock runtime or adapter exists in v0.1.0. |
@@ -34,6 +36,7 @@
 | All five device categories are reserved; four are populated | L0 | `tests/test_registry.py`; `docs/DEVICE_REGISTRY.md` |
 | Code and data contain no device-opening, runtime-graph or motion tokens | L0 | `tests/test_no_hardware.py` |
 | The CLI exits 0/1/2 as declared and emits deterministic output | L1 | `tests/test_cli.py` |
+| The JCR identity index maps every registered device, resolves aliases, enforces category↔profile agreement and supports component roles and `kind: asset` | L1 | `registry/identity.yaml`; `tests/test_identity.py` (34 tests); `docs/JCR_NAMING_STANDARD.md` |
 | The registry digest is deterministic and independent of file order | L1 | `tests/test_registry.py`; `tests/test_cli.py` |
 | The ArmPi Ultra reference facts match the recorded system and learning sources | L1 | `tests/test_reference_devices.py` |
 | Canonical hashing is insensitive to key order, comments and formatting | L1 | `tests/test_hashing.py` |
