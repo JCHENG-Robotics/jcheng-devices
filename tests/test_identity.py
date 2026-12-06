@@ -73,7 +73,7 @@ def test_the_repository_index_is_valid_and_covers_every_device():
     index = IdentityIndex.load(registry)
     assert index is not None
     assert index.ok, [issue.render() for issue in index.issues]
-    assert len(index.entries) == 14
+    assert len(index.entries) == 15
     for device_id in registry.devices:
         assert index.identity_for_device(device_id) is not None
 
@@ -340,7 +340,7 @@ def test_cli_identity_check_passes():
     assert result.returncode == 0, result.stderr
     payload = json.loads(result.stdout)
     assert payload["ok"] is True
-    assert payload["identities"] == 14
+    assert payload["identities"] == 15
 
 
 def test_cli_identity_resolve_prints_the_ecosystem_id():
@@ -360,7 +360,7 @@ def test_cli_validate_reports_the_identity_count():
     assert result.returncode == 0, result.stderr
     payload = json.loads(result.stdout)
     assert payload["ok"] is True
-    assert payload["identities"] == 14
+    assert payload["identities"] == 15
 
 
 # -- component units, asset kind and category mapping ---------------------

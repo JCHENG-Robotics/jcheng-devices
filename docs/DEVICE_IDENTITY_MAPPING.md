@@ -17,6 +17,7 @@ rows authorises a rename of a vendor field, ROS name or runtime profile.
 | `JCR-MMR-002` | `jcr-mmr-002` | platform | `rokae.ar5l`, `rokae.ar5r` | K27 | JCHENG project / `k27-control` | mobile manipulator | external project (owner) | alias only |
 | `JCR-MMR-003` | `jcr-mmr-003` | platform | 2× `agilex.piper-x`, 2× `agilex.agx-gripper` | PiPER X dual-arm | AgileX / PiPER X + AGX | bimanual capture platform | candidate (no unit serial read) | alias only |
 | `JCR-EDGE-001` | `jcr-edge-001` | asset | — (no profile) | NVIDIA Jetson AGX Thor | NVIDIA / Jetson Thor | edge compute | asset, unverified | alias only |
+| `JCR-EDGE-002` | `jcr-edge-002` | asset | — (no profile) | `ums-piper` (aarch64 Jetson, RT kernel) | NVIDIA / Jetson | edge compute | asset, unverified | alias only |
 | `JCR-ARM-001` | `jcr-arm-001` | device | `hiwonder.armpi-ultra` | ArmPi Ultra arm | Hiwonder / ArmPi Ultra | arm | reference | alias only |
 | `JCR-ARM-002` | `jcr-arm-002` | device | `agilex.piper-x` | AgileX PiPER X | AgileX / PiPER X | arm | candidate | alias only |
 | `JCR-ARM-003` | `jcr-arm-003` | device | `rokae.ar5` | Rokae AR5 (family reference) | Rokae / AR5 | arm | planned | alias only |
@@ -55,6 +56,14 @@ right arm — consumers map by index, never by the literal left/right.
 the profile schema has no compute category, so the entry records that the unit
 exists and where the claim comes from (file reads on 5090), and adds no
 capability, runtime surface or safety envelope.
+
+`JCR-EDGE-002` is the second compute unit, hostname `ums-piper` (192.168.5.19):
+an aarch64 Jetson on PREEMPT_RT 6.8.12-tegra and Ubuntu 24.04.5, with no ROS 2
+installation, hosting the single-arm PiPER X capture and 7-D pi0.5 / RL-token
+stack. It is a separate physical unit from `JCR-EDGE-001`, therefore its own
+asset entry rather than a role inside a platform. The claim comes from file,
+device-node and process reads on 2026-12-05; it adds no capability, runtime
+surface or safety envelope.
 
 `JCR-MMR-002` is the K27 project platform, confirmed by the owner on 2026-12-02
 as another JCHENG project. Its components are the registered AR5L/AR5R arms;

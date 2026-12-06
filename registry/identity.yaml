@@ -206,3 +206,20 @@ identities:
       profile, and this entry adds no capability or runtime surface. The
       environment is recorded from files only (LeRobot 0.7.1 on Python 3.12,
       FP16 inference); nothing was measured on the unit.
+
+  - ecosystem_id: JCR-EDGE-002
+    kind: asset
+    source: "ums-piper 192.168.5.19 ~/ : lerobot_piper_local, piper_RLtoken, piper_config.json, run_piper_rollout.sh (read 2026-12-05)"
+    legacy_aliases:
+      - ums-piper
+      - ums-piper-19
+    notes: >
+      Second aarch64 Jetson unit in the lab (hostname `ums-piper`), kernel
+      `6.8.12-1029-rt-tegra` (PREEMPT_RT) on Ubuntu 24.04.5, 59 GiB RAM and one
+      914 G NVMe. It hosts the single-arm PiPER X capture and 7-D pi0.5 /
+      RL-token stack, and has no ROS 2 installation (`/opt/ros` absent); the
+      runtime is conda env `lr` with LeRobot 0.7.1. Facts were read from files,
+      device nodes and process state only: at read time just
+      `can_leader1`/`can_follower1` were up, and nothing was measured, trained
+      or moved on the unit. Registered as an asset because the profile schema
+      has no compute category; this entry adds no capability or runtime surface.
