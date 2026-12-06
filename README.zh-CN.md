@@ -134,7 +134,6 @@ bash scripts/check_repo_gate.sh
 |---|---|---|
 | 注册表、Schema、CLI 与交叉引用校验（离线） | 已验证（L0/L1，2026-12-03） | 168 项测试；[evidence/20261127_scaffold/](evidence/20261127_scaffold/README.md) |
 | JCR 身份索引、别名与类别↔描述匹配 | 已验证（L0/L1，2026-12-03） | `registry/identity.yaml`；`tests/test_identity.py`（34 项测试）；[docs/JCR_NAMING_STANDARD.md](docs/JCR_NAMING_STANDARD.md) |
-| JCR 身份索引、别名与类别↔描述匹配 | 已验证（L0/L1，2026-12-03） | `registry/identity.yaml`；`tests/test_identity.py`（34 项测试）；[docs/JCR_NAMING_STANDARD.md](docs/JCR_NAMING_STANDARD.md) |
 | 快照哈希与兼容性匹配 | 已验证（L0/L1，2026-11-28） | `tests/test_snapshot.py`、`tests/test_compatibility.py` |
 | ArmPi Ultra 参考设备事实 | 部分验证（2026-11-25） | `registry/devices/hiwonder.armpi-ultra.yaml`；系统验收与安全文档 |
 | PiPER X 与 AGX 夹爪官方厂商数据 | 已离线提取，`partial`（2026-11-28） | [evidence/20261128_agilex_piper_x/](evidence/20261128_agilex_piper_x/README.md) |

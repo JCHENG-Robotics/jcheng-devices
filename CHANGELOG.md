@@ -6,6 +6,15 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+### Added
+
+- `JCR-EDGE-002`: the lab's second compute unit, hostname `ums-piper`
+  (192.168.5.19) — aarch64 Jetson on PREEMPT_RT `6.8.12-tegra`, Ubuntu 24.04.5,
+  no ROS 2; hosts the single-arm PiPER X capture and 7-D pi0.5 / RL-token stack.
+  Registered as an `asset` (no compute category in the profile schema): it
+  records that the unit exists and where the claim comes from (file, device-node
+  and process reads on 2026-12-05) and adds no capability or runtime surface.
+
 ## [0.2.0] — 2026-12-03
 
 ### Fixed
