@@ -93,15 +93,20 @@ identities:
       - bi_piper_follower
     notes: >
       Two physical PiPER X units driven as one bimanual assembly for pi0.5 /
-      RL-token data capture, hosted on JCR-EDGE-001. The twin units share one
-      hardware identity `agilex.piper-x` and are told apart by role, not by a
-      per-unit id: no unit serial or zero offset has been read, so no deployment
-      binding is claimed. The adapter contract behind this assembly (14
-      normalised keys, 0..100 gripper reading, the 4.0/6.0/0.4 slew triad,
-      hold/disconnect semantics) is recorded as a proposal in jcheng-interfaces
-      and is unverified on hardware. The paired corpus labels `left_*` on the
-      physically right arm; consumers must map by index. This entry asserts no
-      limits, capabilities or feed rates.
+      RL-token data capture. The twin units share one hardware identity
+      `agilex.piper-x` and are told apart by role, not by a per-unit id: no unit
+      serial or zero offset has been read, so no deployment binding is claimed.
+      Which host ran the assembly is a deployment fact (`jcheng-system` sites and
+      ops records), not part of this identity: the 2026-11-19..11-24 captures were
+      taken on `JCR-EDGE-002`, while the profile that describes the assembly was
+      read from 5090 files. From 2026-11-27 the rig ran with one arm only; those
+      single-arm captures are attributed to `JCR-ARM-002` plus `JCR-EE-002` and
+      are **not** covered by this platform entry. The adapter contract behind this
+      assembly (14 normalised keys, 0..100 gripper reading, the 4.0/6.0/0.4 slew
+      triad, hold/disconnect semantics) is recorded as a proposal in
+      jcheng-interfaces and is unverified on hardware. The paired corpus labels
+      `left_*` on the physically right arm; consumers must map by index. This
+      entry asserts no limits, capabilities or feed rates.
 
   # -- arms ---------------------------------------------------------------
   - ecosystem_id: JCR-ARM-001

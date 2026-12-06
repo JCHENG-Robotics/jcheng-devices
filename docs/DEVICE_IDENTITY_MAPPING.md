@@ -41,20 +41,25 @@ registered device and therefore still has no `JCR-EDGE-*` id. That is a known
 gap, not an omission: an asset entry adds no compute fact, so registering it
 would only label a profile field that already exists.
 
-`JCR-MMR-003` is the dual-PiPER X bimanual capture platform read from the 5090
-working tree on 2026-12-03. It is the first platform that holds **two units of
-one model**: both arms are `agilex.piper-x` and are told apart by role
-(`left`/`right`), so no second permanent id is invented for the twin (standard
-§3.1). The two AGX grippers share role `gripper` with `count: 2`. No unit serial,
-zero offset or sign has been read, so no deployment binding is claimed; the
-adapter contract behind the assembly is a proposal in `jcheng-interfaces` and is
-unverified on hardware. The paired corpus labels `left_*` on the physically
-right arm — consumers map by index, never by the literal left/right.
+`JCR-MMR-003` is the dual-PiPER X bimanual capture platform; the profile was read
+from the 5090 working tree on 2026-12-03. It is the first platform that holds
+**two units of one model**: both arms are `agilex.piper-x` and are told apart by
+role (`left`/`right`), so no second permanent id is invented for the twin
+(standard §3.1). The two AGX grippers share role `gripper` with `count: 2`. No
+unit serial, zero offset or sign has been read, so no deployment binding is
+claimed; the adapter contract behind the assembly is a proposal in
+`jcheng-interfaces` and is unverified on hardware. Which host ran the assembly is
+a deployment fact, not identity: the 2026-11-19..11-24 captures were taken on
+`JCR-EDGE-002`. Single-arm captures after 2026-11-27 belong to `JCR-ARM-002` plus
+`JCR-EE-002`, not to this platform. The paired corpus labels `left_*` on the
+physically right arm — consumers map by index, never by the literal left/right.
 
-`JCR-EDGE-001` is the Jetson AGX Thor hosting that platform. It is an `asset`:
-the profile schema has no compute category, so the entry records that the unit
-exists and where the claim comes from (file reads on 5090), and adds no
-capability, runtime surface or safety envelope.
+`JCR-EDGE-001` is the Jetson AGX Thor whose environment and driver stack were
+read from 5090 on 2026-12-03. It is an `asset`: the profile schema has no compute
+category, so the entry records that the unit exists and where the claim comes
+from (file reads), and adds no capability, runtime surface or safety envelope.
+Hosting `JCR-MMR-003` is a deployment fact, not part of either entry; the
+2026-11-19..11-24 captures ran on `JCR-EDGE-002`.
 
 `JCR-MMR-002` is the K27 project platform, confirmed by the owner on 2026-12-02
 as another JCHENG project. Its components are the registered AR5L/AR5R arms;
