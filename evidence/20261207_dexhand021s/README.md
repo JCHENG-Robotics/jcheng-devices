@@ -260,10 +260,21 @@ Two further observations, both unexplained:
   rotation reading from 6527 to 7080 with no rotation command, and `0x180`
   shows a persistent `speed = -9 deg/s`.
 
-The remaining bench test is a **cold boot**: power the hand off long enough to
-reach room temperature, then power on and command rotation immediately. If it
-still will not drive when cold, this is a hardware/firmware fault for the
-vendor.
+**Cold boot ruled out a thermal cause.** The hand was powered off at 17:34:41
+and back on at 17:53:57 (19 minutes, reaching 27/28/28/32 degC on the four
+motors). Immediately after that boot, with an automated watcher that armed
+feedback and commanded within ~2 s:
+
+| Check | Result |
+|---|---|
+| finger1 control, 100 then 0 | angle 16 -> 1026 -> 43, moved normally |
+| rotation hold / +50 / hold (cold) | angle 6878 unchanged, `0 mA`, no `0x600` |
+| rotation travel | **0 counts** |
+
+So at room temperature, in the same frames and on the same `Sys_id`, finger 1
+follows commands while the rotation motor does not, and nothing is reported.
+Temperature, lockout and protocol are all excluded: this is a **hardware or
+firmware fault of the rotation drive** and belongs with the vendor.
 
 ### 10.6 Not done
 
