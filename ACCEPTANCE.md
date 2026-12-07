@@ -12,6 +12,10 @@
 > and L1 only.
 > No motion command was sent and no device was opened.
 
+## Identity registry update (2026-12-07)
+
+The [identity registry](registry/identity.yaml) changes cover a declared asset and canonical naming. They add no hardware-verified profile or runtime capability.
+
 ## 1. Gates
 
 | Gate | Command | Level | Result | Evidence |

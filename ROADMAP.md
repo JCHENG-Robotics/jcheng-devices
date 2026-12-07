@@ -9,6 +9,10 @@
 > `kind: asset` and a required category↔profile match. No adapter, runtime or
 > hardware integration exists, and no profile is hardware-verified.
 
+## Identity registry update (2026-12-07)
+
+The [device identity mapping](docs/DEVICE_IDENTITY_MAPPING.md) records JCR-EDGE-002 as an asset without a device profile. The dual-arm platform uses the canonical JCR-MMR-002 identity. Any later device profile or verified capability requires its own schema, provenance and acceptance.
+
 ## Current state
 
 | Item | State | Evidence |
