@@ -1,0 +1,144 @@
+# Evidence — DexRobot DexHand021 S bring-up on a KCAN-USB X4, 2026-12-07
+
+> Status: **read on the bench, partially measured**. One physical unit was
+> powered, connected and read over SocketCAN. No motion command was ever sent;
+> the only frames transmitted were clear-error, feedback-configuration and
+> register reads. No vendor file, manual, mesh or firmware image is committed
+> here — the manual stays outside the repository.
+> Scope: the facts used by `dexrobot.dexhand021s` in the device registry.
+
+## 1. Sources
+
+| Source | Reference | What it supplied |
+|---|---|---|
+| Vendor manual, zh-Hans PDF | `DexHand021 S_使用说明书.pdf`, V1.6 dated 2026-02-24 (revision log: "更新第五章 CANFD 通讯协议" / "更新第六章 Modbus RTU 通讯协议"), supplied by the owner on 2026-12-07 and kept at `~/00_Inbox/downloads/` — **not committed** (copyleft/confidentiality review open) | §4.2 表2 performance parameters; §5 CANFD protocol (COBID table, frame layouts, feedback bit maps); §6 Modbus RTU; §6.7 register tables |
+| Vendor site | <https://www.dex-robot.com/productionDexhand> | product family landing page (DexHand021 series) |
+| Official SDK, Python | <https://gitee.com/DexRobot/pyzlg_dexhand> and `DexRobot/dexhand_sdk_python` (GitHub mirror of the same account) | **negative** reference only: its frame layout targets a 12-motor hand driven through a ZLG ZCAN dongle and does **not** match this unit. See §3. |
+| Adapter driver | KH-UCANFD Linux SDK 1.5.2, <https://gitee.com/ChengDu-KunHong/KH-UCANFD_Linux_SDK> | `kcan` kernel module that exposes the KCAN X4 as SocketCAN |
+
+The manual is the authority for this device. The Python SDK was inspected and
+then discarded: it is not used by this repository and no ZLG hardware exists in
+this workspace.
+
+## 2. Bench setup
+
+| Item | Value |
+|---|---|
+| Hand | DexRobot (浙江灵巧智能科技) DexHand021 S, 3 fingers, 8 DOF, unit serial **not read** |
+| Adapter | KCAN-USB X4, USB `395e:0020`, serial `KCANX4WCID001`, Chengdu Kunhong |
+| Channel | **CH4** (4th port) → Linux `kcan3`; CH1–CH3 carried no node |
+| Host | `jerichocheng-Lenovo-Legion-R9000P2021H`, kernel `7.0.0-44-generic`, Ubuntu 24.04 |
+| Driver | `kcan.ko` built from SDK 1.5.2, loaded on demand; Secure Boot had to be disabled in BIOS (a DKMS MOK enrollment was prepared first and abandoned) |
+| Bus configuration | `ip link set kcan3 type can bitrate 1000000 sample-point 0.8 dbitrate 5000000 dsample-point 0.75 fd on` |
+| Hand address | `Sys_id = 0x01` |
+| Supply | owner-reported "独立电源已开，有灯"; **no voltage was measured**, manual requires DC 12–27 V |
+
+## 3. Why the first attempts read nothing
+
+Three separate traps, all reproducible:
+
+1. **The SDK frame layout does not apply.** `pyzlg_dexhand` reads with
+   `[0x01, address]` and configures feedback with `[0x03, 0x74, …]`; the 021 S
+   manual specifies `[0x01, mem_addr, count, 0]` and `[0x03, 0x23, 0x00, 0x00,
+   mode, period]`. Every frame built from the SDK was silently ignored.
+2. **Classic CAN frames are acknowledged in hardware and ignored by the
+   application.** A classic 2.0 frame at 1 Mbit/s makes the bus look healthy
+   (ACK, no error frames) but produces no reply. Only CAN FD frames are
+   processed. Any "is the device there?" test that only watches ACK is
+   therefore misleading.
+3. **The `kcan` driver echoes our own TX frames back to every socket as RX**,
+   including `candump`. Unfiltered captures show "replies" that are our own
+   frames. Every reply in this record was filtered by comparing id+data against
+   what had just been sent.
+
+The ACK test used here: send one 0-byte frame, then compare the `ip -s -d link
+show kcan3` `RX: errors` counter before and after a 0.3 s window. Zero delta
+means a node acknowledged; a delta of hundreds means nobody is on the wire.
+`kcan0`–`kcan2` always showed the latter.
+
+Node identity was proven by unplugging CH4: ACK disappeared at t = 40 s and
+returned at t = 64 s, while a 10-minute monitor ran (1 Hz). Nothing else was
+touched in between.
+
+## 4. Working procedure on this unit
+
+Frames below are CAN FD, `bitrate_switch` on, 8-byte payload sent on
+`Sys_id = 0x01`. Replies arrive on `0x80 + Sys_id`.
+
+| Step | Request | Reply observed | Meaning |
+|---|---|---|---|
+| Clear error | `03 A4 00 00 00 00 00 00` | `0x81`: `03 A4 00 00 01 …` | Byte4 = `01`, success |
+| Auto feedback on (period `0x14`) | `03 23 00 00 01 14 00 00` | `0x81`: `03 23 00 00 01 …` | Byte4 = `01`, success |
+| Result | — | `0x281` and `0x381` stream continuously | ~25 Hz each, 252 frames in 5 s |
+
+COBID map from manual §5.1.2, confirmed by measurement for the two feedback
+streams: `Sys_id+0x00` read/write/global (reply `+0x80`), `Sys_id+0x100`
+motion (reply `+0x180`), `Sys_id+0x280` auto feedback (motors, temperature,
+voltage, pressure), `Sys_id+0x380` touch, `Sys_id+0x600` errors.
+
+Not answered on this unit: holding-register reads `[0x01, addr, count, 0]` for
+`0x00`–`0x05` and input-register reads `[0x04, …]` returned nothing even while
+the feedback streams were live, so the firmware version and board ID could not
+be read. The `0x00`–`0x05` register table in the manual sits under §6.7
+(Modbus), so its addresses are not necessarily the CANFD memory table.
+
+## 5. Measured readings
+
+Snapshot taken 2026-12-07 from `0x281` (5 s window, one frame decoded):
+
+| Field | Value | Note |
+|---|---|---|
+| Board temperature | 45 °C | manual field `D0-D3`, Int32 |
+| Servo 1 hall position | −20 | idle |
+| Servo 2 hall position | 45 | idle |
+| Servo 3 hall position | 53 | idle |
+| Servo 4 (rotation) hall position | 1361 | idle |
+| Servo speeds | 0 °/s × 4 | no command sent |
+| Servo currents | 0 mA × 4 | no load, no stall |
+| Servo temperatures | 32 / 33 / 32 / 37 °C | — |
+| Angle sensor 1–4 | 13 / 27 / 32 / 9186 | manual: "解算 data*100", scale not confirmed |
+| Touch (`0x381`) | normal/tangential force 0, direction `0xFFFF`, proximity 0 | **touch not fitted on this unit** (manual: 触觉选配) |
+
+Raw frame kept for reference:
+`2d000000ecffffff0000000020000d002d0000000000000021001b003500000000000000
+2000200051050000000000002500e223000000000000000000000000` (`0x281`, 64 bytes).
+
+Four servos at 0 °/s and 0 mA means the hand was powered, idle and unloaded —
+not stalled, not in over-current protection.
+
+## 6. Vendor-published specifications (manual §4.2, not measured here)
+
+| Parameter | Manual value |
+|---|---|
+| Fingers / DOF | 3 / 8 DOF |
+| Mass | 0.6 kg |
+| Drive / transmission | motor drive; gear + tendon + linkage |
+| Supply | DC 12–27 V; 0.1 A idle, 2 A peak |
+| Payload | 2.5 kg rated, 5 kg maximum (three-finger grasp, palm down) |
+| Communication | CAN FD or RS485 (Modbus RTU 115200) |
+| Control mode | position control |
+| Sensors | angle and vision standard; touch optional |
+| Touch specification (optional) | ≥ 50 Hz, 20 N normal range, 0.1 N resolution, 2 % FS accuracy, 45° tangential direction resolution, proximity ≥ 1 cm |
+| Camera | 5 MP, 30 fps |
+| Service life | 200 000 cycles (vendor lab conditions) |
+| CAN FD timing | arbitration 1 Mbit/s at 80 %, data 5 Mbit/s at 75 % |
+
+## 7. Open items
+
+- **Not measured:** joint travel limits, per-finger kinematics, repeatability,
+  payload at reach, current limits, supply voltage actually present, firmware
+  version, unit serial.
+- **Not exercised:** any motion command (`Sys_id+0x100`), the RS485/Modbus
+  path, the camera, the optional touch sensor.
+- **Not confirmed:** the angle-sensor scaling (`data*100`) and whether the
+  position range 0–750 / 0–1080 per finger (manual §5.6.1) matches this unit.
+- The manual's `0x280` stream also documents motor voltage and pressure fields
+  that this unit reports as zero; the exact offsets were not validated beyond
+  the fields in §5.
+
+## 8. Not committed
+
+The vendor manual is a copyrighted PDF supplied by the owner. It stays in
+`~/00_Inbox/downloads/` and is deliberately absent from this repository, which
+has no `LICENSE` and an open asset-licence review. No vendor binary, mesh,
+firmware image or capture recording is included.

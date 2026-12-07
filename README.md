@@ -13,8 +13,8 @@ runtime graph, commands motion or bypasses `jcheng-system`.
 > repository and no profile is hardware-verified. `device-profile.v2` adds
 > protocol-aware transport/addressing, controller, node-map, safety-envelope,
 > attachment and mount blocks; the registry dispatches by `schema_version` and
-> keeps v1 loadable. PiPER X, the AGX gripper and
-> the AR5 family now carry official vendor data with `data_status: partial`;
+> keeps v1 loadable. PiPER X, the AGX gripper, the AR5 family and the
+> DexHand021 S hand now carry official vendor data with `data_status: partial`;
 > they remain candidate or planned profiles.
 > English canonical; the Chinese README is a translation.
 
@@ -31,10 +31,10 @@ runtime graph, commands motion or bypasses `jcheng-system`.
 
 What v0.1.0 provides:
 
-- A device registry with ten profiles: the ArmPi Ultra arm, gripper and
+- A device registry with eleven profiles: the ArmPi Ultra arm, gripper and
   chassis, the front D435i camera, the planned M10 LiDAR, the PiPER X
-  candidate with its optional AGX gripper, and the AR5 family with the AR5L
-  and AR5R units.
+  candidate with its optional AGX gripper, the AR5 family with the AR5L
+  and AR5R units, and the DexHand021 S three-finger hand.
 - Seven device capability profiles covering arm position control and feedback,
   gripper position control, chassis velocity intent, and RGB, depth and laser
   scan streams.
@@ -50,7 +50,8 @@ What v0.1.0 provides:
   compatibility matching. See [docs/SOURCE_OF_TRUTH.md](docs/SOURCE_OF_TRUTH.md).
 - Official vendor data pulled and cross-checked offline for PiPER X (manual
   V1.1.0, product pages, CAN protocol manual, URDF/SDK repositories), the
-  optional AGX gripper and the AR5/AR5L/AR5R units; every value is a
+  optional AGX gripper, the AR5/AR5L/AR5R units and the DexHand021 S hand
+  (manual V1.6 plus a 2026-12-07 bench read over CAN FD); every value is a
   datasheet-derived `partial` record, not a measurement.
 - An asset organisation standard for URDF/Xacro, calibration, hardware
   configuration and simulation assets. No asset is copied in v0.1.0.
@@ -140,14 +141,15 @@ exits `1` on any issue and `2` when the registry cannot be read at all.
 
 | Claim | Status | Evidence |
 |---|---|---|
-| Registry, schemas, CLI and cross-reference checks validate offline | Verified (L0/L1, 2026-12-02) | 149 tests; [evidence/20261127_scaffold/](evidence/20261127_scaffold/README.md) |
+| Registry, schemas, CLI and cross-reference checks validate offline | Verified (L0/L1, 2026-12-07) | 169 tests; [evidence/20261127_scaffold/](evidence/20261127_scaffold/README.md) |
 | Snapshot hashing and compatibility matching | Verified (L0/L1, 2026-11-28) | `tests/test_snapshot.py`, `tests/test_compatibility.py` |
 | ArmPi Ultra reference device facts | Partially verified (2026-11-25) | `registry/devices/hiwonder.armpi-ultra.yaml`; system acceptance and safety documents |
 | PiPER X and AGX gripper official vendor data | Extracted offline, `partial` (2026-11-28) | [evidence/20261128_agilex_piper_x/](evidence/20261128_agilex_piper_x/README.md) |
 | AR5 / AR5L / AR5R official vendor data | Extracted offline, `partial` (2026-11-28) | [evidence/20261128_rokae_ar5/](evidence/20261128_rokae_ar5/README.md) |
 | PiPER X candidate profile | Unverified on hardware | `registry/devices/agilex.piper-x.yaml`; no hardware present |
 | M10 LiDAR planned profile | Unverified | `registry/devices/lslidar.m10.yaml`; device not connected |
-| Any profile parameter measured on hardware by this repository | Unverified | No hardware session; no measurement recorded here |
+| DexRobot DexHand021 S | Read on the bench, `partial` (2026-12-07) | [evidence/20261207_dexhand021s/](evidence/20261207_dexhand021s/README.md); `registry/devices/dexrobot.dexhand021s.yaml` |
+| Any limit, payload or repeatability value measured on hardware | Unverified | The 2026-12-07 bench session read live state only (board temperature, servo halls/currents); no limit, load or repeatability was measured |
 
 Full report: [ACCEPTANCE.md](ACCEPTANCE.md).
 

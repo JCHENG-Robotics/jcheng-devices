@@ -1,4 +1,4 @@
-# Device Asset Inventory — ArmPi Ultra / PiPER X / AR5
+# Device Asset Inventory — ArmPi Ultra / PiPER X / AR5 / DexHand021 S
 
 > Status: **read-only inventory (2026-11-28)**. No file was moved, deleted or
 > copied. Private vendor assets are listed by category and stay outside the
@@ -72,7 +72,34 @@ profile rather than folded into the arm. Do not plan, limit-check or deploy
 either profile until a physical unit is measured and `jcheng-system` records
 the runtime profile.
 
-## 4. Rokae AR5 family + AR5L / AR5R variants (7-DoF, planned)
+## 4. DexRobot DexHand021 S (8-DOF, candidate)
+
+| Field | Value |
+|---|---|
+| Model ID | `dexrobot.dexhand021s` |
+| Ecosystem id | `JCR-EE-003` |
+| Vendor / product | DexRobot (浙江灵巧智能科技) / DexHand021 S |
+| DOF | 3 fingers, 8 DOF, 4 motors (3 finger + 1 rotation) |
+| Status | **candidate**; `data_status: partial`; read on the bench, not measured under load |
+| Device profile | `<workspace>/jcheng-devices/registry/devices/dexrobot.dexhand021s.yaml` (public; unverified) |
+| Evidence record | [evidence/20261207_dexhand021s/README.md](../evidence/20261207_dexhand021s/README.md) |
+| Unit | one unit present in the lab; **serial not read**, so no `@instance` binding is claimed |
+| Host / adapter | KCAN-USB X4 (`395e:0020`, serial `KCANX4WCID001`), **CH4 → `kcan3`**; `kcan` module from KH-UCANFD Linux SDK 1.5.2 |
+| Link | CAN FD, 1 Mbit/s arbitration at 80 % / 5 Mbit/s data at 75 %, `Sys_id 0x01`; classic CAN frames are acknowledged but ignored, so the link must be FD |
+| Read path | clear error `03 A4` then auto feedback `03 23 00 00 01 14 00`; `0x281` and `0x381` then stream at about 25 Hz |
+| Benched state (2026-12-07) | board 45 °C; servos idle at 0 °/s and 0 mA; servo temps 32 / 33 / 32 / 37 °C; touch sensor **not fitted** |
+| Vendor source | `DexHand021 S_使用说明书.pdf` V1.6 (2026-02-24), owner-supplied, **not committed** (licence review open); product page <https://www.dex-robot.com/productionDexhand> |
+| Vendor-public facts | DC 12–27 V, 0.1 A idle / 2 A peak; 0.6 kg; 2.5 kg rated / 5 kg max grasp; position control; CAN FD or RS485 Modbus RTU 115200; angle + 5 MP vision standard, touch optional; 200 000 cycles |
+| Not measured | joint travel limits, per-finger limits, repeatability, payload at reach, supply voltage, firmware version, unit serial |
+| Not exercised | any motion command (`Sys_id+0x100`), RS485/Modbus, camera, optional touch |
+| SDK note | the vendor Python SDK (`pyzlg_dexhand`, `dexhand_sdk_python`) targets a 12-motor hand behind a ZLG ZCAN dongle and is **not** used; this repository reads the hand over SocketCAN with frames taken from the manual |
+
+The hand is deliberately not folded into any platform entry: it is not mounted on
+a registered robot, and no unit serial has been read. Do not plan a motion
+sequence or limit-check against this profile until the joint travel and the
+motion path are measured and `jcheng-system` records the runtime profile.
+
+## 5. Rokae AR5 family + AR5L / AR5R variants (7-DoF, planned)
 
 | Field | Value |
 |---|---|
@@ -106,7 +133,7 @@ still absent. Do not plan, limit-check or deploy either unit from these
 profiles until a physical unit is measured and `jcheng-system` records the
 runtime profile. The family profile is not a substitute for a unit.
 
-## 5. Cross-device facts
+## 6. Cross-device facts
 
 | Attribute | ArmPi Ultra | PiPER X | AR5 |
 |---|---|---|---|
@@ -117,7 +144,7 @@ runtime profile. The family profile is not a substitute for a unit.
 | Public assets committed | declarative profiles only | declarative profiles with official manual/repo facts; no vendor file copied | declarative profiles with official stack facts; no vendor file copied |
 | Private assets | vendor tree, manuals, calibration | external cache, vendor repos | none found |
 
-## 6. Non-goals
+## 7. Non-goals
 
 - No new runtime adapter for PiPER X or AR5 in this sprint.
 - No copying vendor SDK/URDF/mesh/manual into a public repo.

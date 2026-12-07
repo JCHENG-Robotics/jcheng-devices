@@ -24,6 +24,7 @@ rows authorises a rename of a vendor field, ROS name or runtime profile.
 | `JCR-ARM-005` | `jcr-arm-005` | device | `rokae.ar5r` | Rokae AR5R (right arm) | Rokae / AR5R | arm | planned | alias only |
 | `JCR-EE-001` | `jcr-ee-001` | device | `hiwonder.armpi-ultra-gripper` | ArmPi Ultra gripper | Hiwonder / ArmPi Ultra | end effector | reference | alias only |
 | `JCR-EE-002` | `jcr-ee-002` | device | `agilex.agx-gripper` | AgileX AGX Gripper | AgileX / AGX | end effector | candidate | alias only |
+| `JCR-EE-003` | `jcr-ee-003` | device | `dexrobot.dexhand021s` | DexRobot DexHand021 S | DexRobot / DexHand021 S | end effector | candidate (read on the bench, limits unverified) | alias only |
 | `JCR-MOB-001` | `jcr-mob-001` | device | `hiwonder.armpi-ultra-chassis` | ArmPi Ultra mecanum chassis | Hiwonder / ArmPi Ultra | mobile base | reference | alias only |
 | `JCR-VIS-001` | `jcr-vis-001` | device | `intel.realsense-d435i` | Intel RealSense D435i | Intel / D435i | sensor | reference | alias only |
 | `JCR-VIS-002` | `jcr-vis-002` | device | `lslidar.m10` | LSLIDAR M10 | LSLIDAR / M10 | sensor | planned | alias only |
@@ -77,6 +78,7 @@ keeps working and resolves to the JCR id.
 | `Rokae AR5L` / `Rokae AR5R` | `JCR-ARM-004` / `-005` | `jcheng-devices` profiles |
 | `ArmPi Ultra gripper` | `JCR-EE-001` | `jcheng-devices` profile |
 | `AGX Gripper`, `AgileX AGX Gripper` | `JCR-EE-002` | `jcheng-devices` profile; Studio catalog accessories |
+| `DexHand021 S`, `DexHand 021S` | `JCR-EE-003` | `jcheng-devices` profile and evidence record |
 | `ArmPi Ultra chassis` | `JCR-MOB-001` | `jcheng-devices` profile |
 | `RealSense D435i`, `D435i` | `JCR-VIS-001` | perception docs, configs, evidence |
 | `LSLIDAR M10`, `M10` | `JCR-VIS-002` | `jcheng-devices` profile; mobile docs |

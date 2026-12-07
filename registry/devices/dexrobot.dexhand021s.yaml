@@ -1,0 +1,86 @@
+schema_version: 2
+kind: device-profile
+id: dexrobot.dexhand021s
+display_name: DexRobot DexHand021 S
+category: end_effector
+status: candidate
+data_status: partial
+description: >
+  Three-finger, 8-DOF dexterous hand from DexRobot (浙江灵巧智能科技), driven
+  over CAN FD with an RS485 Modbus RTU alternative. The facts below come from
+  the official DexHand021 S 使用说明书 V1.6 (2026-02-24) and from reading the
+  unit attached to a KCAN-USB X4 on 2026-12-07. No motion command was sent and
+  no joint travel, payload or repeatability figure was measured.
+profile_version: "0.1.0"
+vendor:
+  name: DexRobot (浙江灵巧智能科技)
+  product: DexHand021 S
+  url: "https://www.dex-robot.com/productionDexhand"
+  source: >-
+    Official DexHand021 S 使用说明书 V1.6 (2026-02-24) §4.2 表2 performance
+    parameters and §5 CANFD communication protocol, read 2026-12-07; plus
+    bench readings of the attached unit (see evidence/20261207_dexhand021s).
+  verification: unverified
+verification:
+  status: unverified
+  evidence:
+    - "evidence/20261207_dexhand021s/README.md"
+  date: "2026-12-07"
+  notes: >
+    Vendor-published: 3 fingers / 8 DOF, 0.6 kg, DC 12-27 V (0.1 A idle,
+    2 A peak), 2.5 kg rated / 5 kg maximum grasp, position control, CAN FD or
+    RS485 Modbus RTU 115200, standard angle and vision sensing, optional touch
+    (20 N normal range), 5 MP camera, 200 000 cycle service life.
+    Measured on the bench unit: Sys_id 0x01 answers on CH4 of a KCAN-USB X4,
+    CAN FD 1 Mbit/s arbitration at 80 % / 5 Mbit/s data at 75 %, clear-error
+    and auto-feedback commands return success, and 0x281/0x381 stream at about
+    25 Hz. Recorded state: board 45 degC, four servos idle at 0 deg/s and 0 mA,
+    temperatures 32/33/32/37 degC, touch sensor not fitted.
+    Not measured: joint travel limits, per-finger limits, repeatability,
+    payload at reach, actual supply voltage, firmware version, unit serial.
+    Nothing is claimed as verified.
+hardware:
+  interfaces:
+    - "CAN FD at 1 Mbit/s arbitration / 5 Mbit/s data over the hand cable (CH4 of a KCAN-USB X4, Linux kcan3)"
+    - "RS485 Modbus RTU at 115200 on the same hand (alternative transport, not exercised)"
+  power: "DC 12-27 V; 0.1 A idle, 2 A peak (vendor-published, not measured)"
+  notes: >
+    0.6 kg mass, gear + tendon + linkage transmission. A 5 MP camera and an
+    optional three-point touch sensor are part of the product per the manual;
+    the bench unit reports zero touch values with direction 0xFFFF, so touch is
+    not fitted here.
+end_effector:
+  kind: other
+  source: >-
+    DexHand021 S manual §4.2: three fingers, 8 DOF, position control, rated for
+    2.5 kg (5 kg maximum) three-finger grasp. No stroke_mm or canonical_range_rad
+    is recorded because the manual publishes per-finger position ranges
+    ([0, 750] for fingers 1-3 and [0, 1080] for the rotation joint in raw units,
+    §5.6.1) rather than a single end-effector stroke.
+  verified: false
+protocol:
+  transport: can
+  addressing: device_id
+  bitrate_bps: 1000000
+  can_fd: true
+  source: >-
+    DexHand021 S manual §5.1.2/§5.2: COBID Sys_id+0x00 read/write/global
+    (reply +0x80), +0x100 motion (reply +0x180), +0x280 auto feedback, +0x380
+    touch, +0x600 errors; arbitration 1 Mbit/s at 80 %, data 5 Mbit/s at 75 %.
+    Confirmed on the bench unit with Sys_id 0x01 on 2026-12-07. Classic CAN 2.0
+    frames are acknowledged by the hardware but ignored by the application, so
+    the link must run in CAN FD mode.
+  verified: false
+capabilities:
+  - end_effector.position_control
+notes: >
+  The unit is read over SocketCAN with python-can; the vendor Python SDK
+  (pyzlg_dexhand / dexhand_sdk_python) is deliberately not used because it
+  targets a 12-motor hand behind a ZLG ZCAN dongle and its frame layout does not
+  match this device. Read path: send `03 A4` (clear error) then
+  `03 23 00 00 01 14 00` (auto feedback on) to Sys_id 0x01, after which
+  `0x281` (motor/temperature/voltage/pressure) and `0x381` (touch) stream.
+  Motion would use `Sys_id+0x100` with mode 0x04 (position) or 0x05/0x06
+  (hall-limit / torque); that path has not been exercised and remains
+  unverified. No unit serial was read, so this profile names the model, not an
+  instance, and `jcheng-system` stays the runtime authority for any command.

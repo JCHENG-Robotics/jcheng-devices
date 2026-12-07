@@ -23,6 +23,8 @@ devices:
     path: devices/rokae.ar5l.yaml
   - id: rokae.ar5r
     path: devices/rokae.ar5r.yaml
+  - id: dexrobot.dexhand021s
+    path: devices/dexrobot.dexhand021s.yaml
 capabilities:
   - id: arm.position_control
     path: capabilities/arm.position_control.yaml

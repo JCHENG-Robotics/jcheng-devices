@@ -159,6 +159,19 @@ identities:
       - AgileX AGX Gripper
       - agilex/agx-gripper
 
+  - ecosystem_id: JCR-EE-003
+    kind: device
+    device_ref: dexrobot.dexhand021s
+    legacy_aliases:
+      - DexHand021 S
+      - DexHand 021S
+      - dexrobot/dexhand021s
+    notes: >
+      Candidate three-finger 8-DOF dexterous hand, read on the bench over CAN FD
+      on 2026-12-07 (evidence/20261207_dexhand021s). No unit serial was read and
+      the hand is not part of a registered platform, so this is a model identity
+      only; joint travel, limits and the motion path stay unverified.
+
   # -- mobile base --------------------------------------------------------
   - ecosystem_id: JCR-MOB-001
     kind: device
