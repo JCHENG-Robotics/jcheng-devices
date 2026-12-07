@@ -38,8 +38,12 @@ verification:
     temperatures 32/33/32/37 degC; the optional touch sensor IS fitted and
     reported 0..359 direction and up to 20.0 N when a fingertip was pressed
     (0xFFFF means no contact, not missing).
-    Not measured: joint travel limits, per-finger limits, repeatability,
-    payload at reach, actual supply voltage, firmware version, unit serial.
+    Measured later the same day: board id 1, firmware version 27143 (0x6A07),
+    all three fingers reach the 750 command (74.5 deg) with no fault, and
+    repeatability over eight cycles is 0.13-0.18 deg on the hand's own sensor.
+    The rotation motor does not energise after a power cycle (pwm 0, current
+    0 mA, no error frame), so rotation travel is still open. Not measured:
+    payload at reach, current limit, unit serial.
     Nothing is claimed as verified.
 hardware:
   interfaces:

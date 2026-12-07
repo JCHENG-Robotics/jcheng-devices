@@ -125,9 +125,10 @@ not stalled, not in over-current protection.
 
 ## 7. Open items
 
-- **Not measured:** joint travel limits, per-finger kinematics, repeatability,
-  payload at reach, current limits, supply voltage actually present, firmware
-  version, unit serial.
+- **Measured in 10.x:** fingers reach 750 (74.5 deg) with zero faults,
+  repeatability 0.13-0.18 deg, board id 1, firmware 27143, upgrade/IAP flags 0.
+- **Still not measured:** rotation travel (motor 4 does not drive, 10.5),
+  per-finger kinematics, payload at reach, current limit, unit serial.
 - **Not exercised:** the RS485/Modbus path (no USB-RS485 adapter was connected)
   and the camera (it is not reachable over CAN). Motion on `Sys_id+0x100` and
   the touch sensor were both exercised on 2026-12-07 — see §9.
@@ -182,3 +183,89 @@ Findings that matter for any later control work:
 5. The same pressure fields also appear in the `0x180` control feedback
    (D24–D47), so touch data is available even when only motion frames are being
    answered.
+
+## 10. Gap fill, 2026-12-07 (second session)
+
+Same unit, 12 V supply, after a power cycle the owner performed on the hand
+itself (the first attempt reset the USB-CAN adapter instead).
+
+### 10.1 Identity registers
+
+The holding-register table answers over CAN FD, but **only while auto feedback
+is off** — at 25 Hz the read replies never get through. Switching the global
+feedback mode to query (`0x23` write `0x02`), reading, then restoring auto mode
+gives:
+
+| Register | Value |
+|---|---|
+| `0x00` admin mode | 0 |
+| `0x01` board id | **1** |
+| `0x02` firmware version | **27143** (`0x6A07`) |
+| `0x03` reserved | 0 |
+| `0x04` upgrade flag | 0 (normal) |
+| `0x05` IAP flag | 0 (not upgrading) |
+
+The settings-table addresses (`0x23` feedback mode, `0x65` max current, `0x6D`
+protection temperature) have **no CAN FD read path**: they are write-only
+global settings, so the configured protection temperature and current limit
+stay unknown.
+
+### 10.2 Travel, all three fingers
+
+With a stall-guard method (step +100, stop as soon as the angle stops changing)
+every finger reached the commanded 750:
+
+| Joint | cmd 0 | cmd 750 | span |
+|---|---|---|---|
+| finger1 | 2 | 7460 | **74.58 deg** |
+| finger2 | 28 | 7474 | **74.46 deg** |
+| finger3 | 7 | 7459 | **74.52 deg** |
+
+Zero `0x601` frames. The earlier "finger2 stopped at 53 deg, finger3 at 34 deg"
+was the locked-out state of 10.4, **not** a mechanical limit.
+
+### 10.3 Repeatability (finger1)
+
+Eight cycles 50 -> 350 -> 50 (5 deg <-> 35 deg), settling 0.9 s:
+
+* at 350: min 3490, max 3503, **spread 0.13 deg**
+* at 50: min 480, max 498, **spread 0.18 deg**
+* mean offset: -0.04 deg at 35 deg, -0.08 deg at 5 deg
+
+This is the hand's own sensor measuring itself, so it bounds sensor-plus-
+mechanics repeatability, not the absolute joint angle.
+
+### 10.4 Lockout hazard (safety relevant)
+
+After three stall reports in one sequence the hand entered a state where it kept
+streaming `0x281`/`0x381` and acknowledging every frame, reported **no** `0x600`
+error, and ignored motion frames in **all three modes** (`0x04`, `0x05`, `0x06`).
+Clearing errors and the manual's 3 s pause did not recover it; only a power
+cycle did. Any host must therefore treat "commanded but the measured angle did
+not change" as a fault — an absent error frame proves nothing.
+
+### 10.5 Rotation motor does not drive (open)
+
+After the power cycle the three fingers work normally, but the **rotation motor
+(4) never energises**: every mode is ignored, `0x180` reports `pwm = 0` and
+`current = 0 mA`, and no `0x600` error is raised. Its own temperature read
+46 degC (board 45) and fell to 42 degC while idle, so a simple over-temperature
+reset at 45 degC is ruled out — the joint still did not respond at 42 degC.
+
+Two further observations, both unexplained:
+
+* `0x180` reports motor 4 at angle 4351 while `0x281` reports 6527 at the same
+  time, a 20.8 deg disagreement, unlike motors 1-3 where the two agree.
+* the joint can be **back-driven**: moving the fingers alone changed the
+  rotation reading from 6527 to 7080 with no rotation command, and `0x180`
+  shows a persistent `speed = -9 deg/s`.
+
+The remaining bench test is a **cold boot**: power the hand off long enough to
+reach room temperature, then power on and command rotation immediately. If it
+still will not drive when cold, this is a hardware/firmware fault for the
+vendor.
+
+### 10.6 Not done
+
+RS485/Modbus was not tested: no USB-RS485 adapter was available and the owner
+opted to skip it. The camera is not reachable over CAN.
