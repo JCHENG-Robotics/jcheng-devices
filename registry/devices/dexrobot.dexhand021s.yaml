@@ -35,7 +35,9 @@ verification:
     CAN FD 1 Mbit/s arbitration at 80 % / 5 Mbit/s data at 75 %, clear-error
     and auto-feedback commands return success, and 0x281/0x381 stream at about
     25 Hz. Recorded state: board 45 degC, four servos idle at 0 deg/s and 0 mA,
-    temperatures 32/33/32/37 degC, touch sensor not fitted.
+    temperatures 32/33/32/37 degC; the optional touch sensor IS fitted and
+    reported 0..359 direction and up to 20.0 N when a fingertip was pressed
+    (0xFFFF means no contact, not missing).
     Not measured: joint travel limits, per-finger limits, repeatability,
     payload at reach, actual supply voltage, firmware version, unit serial.
     Nothing is claimed as verified.
@@ -46,9 +48,10 @@ hardware:
   power: "DC 12-27 V; 0.1 A idle, 2 A peak (vendor-published, not measured)"
   notes: >
     0.6 kg mass, gear + tendon + linkage transmission. A 5 MP camera and an
-    optional three-point touch sensor are part of the product per the manual;
-    the bench unit reports zero touch values with direction 0xFFFF, so touch is
-    not fitted here.
+    optional three-point touch sensor are part of the product per the manual.
+    This unit has the touch option: at rest the pads report zero force with
+    direction 0xFFFF (no contact), and a pressed fingertip produced 0..359 and
+    20.0 N, the sensor's full scale.
 end_effector:
   kind: other
   source: >-

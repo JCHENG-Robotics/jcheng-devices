@@ -87,7 +87,7 @@ the runtime profile.
 | Host / adapter | KCAN-USB X4 (`395e:0020`, serial `KCANX4WCID001`), **CH4 → `kcan3`**; `kcan` module from KH-UCANFD Linux SDK 1.5.2 |
 | Link | CAN FD, 1 Mbit/s arbitration at 80 % / 5 Mbit/s data at 75 %, `Sys_id 0x01`; classic CAN frames are acknowledged but ignored, so the link must be FD |
 | Read path | clear error `03 A4` then auto feedback `03 23 00 00 01 14 00`; `0x281` and `0x381` then stream at about 25 Hz |
-| Benched state (2026-12-07) | board 45 °C; servos idle at 0 °/s and 0 mA; servo temps 32 / 33 / 32 / 37 °C; touch sensor **not fitted** |
+| Benched state (2026-12-07) | board 45 °C; servos idle at 0 °/s and 0 mA; servo temps 32 / 33 / 32 / 37 °C; **touch fitted** (0..359 direction and 20.0 N peaks when a fingertip was pressed; `0xFFFF` = no contact) |
 | Vendor source | `DexHand021 S_使用说明书.pdf` V1.6 (2026-02-24), owner-supplied, **not committed** (licence review open); product page <https://www.dex-robot.com/productionDexhand> |
 | Vendor-public facts | DC 12–27 V, 0.1 A idle / 2 A peak; 0.6 kg; 2.5 kg rated / 5 kg max grasp; position control; CAN FD or RS485 Modbus RTU 115200; angle + 5 MP vision standard, touch optional; 200 000 cycles |
 | Not measured | joint travel limits, per-finger limits, repeatability, payload at reach, supply voltage, firmware version, unit serial |

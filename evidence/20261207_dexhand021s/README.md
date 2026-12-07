@@ -97,7 +97,7 @@ Snapshot taken 2026-12-07 from `0x281` (5 s window, one frame decoded):
 | Servo currents | 0 mA × 4 | no load, no stall |
 | Servo temperatures | 32 / 33 / 32 / 37 °C | — |
 | Angle sensor 1–4 | 13 / 27 / 32 / 9186 | manual: "解算 data*100", scale not confirmed |
-| Touch (`0x381`) | normal/tangential force 0, direction `0xFFFF`, proximity 0 | **touch not fitted on this unit** (manual: 触觉选配) |
+| Touch (`0x381`) | at rest: force 0, direction `0xFFFF`, proximity 0 | **touch IS fitted**: `0xFFFF` means *no contact*. Pressing a fingertip produced directions 0–359, normal force up to **20.000 N** (the sensor's full scale) and proximity up to 14,103,666 raw |
 
 Raw frame kept for reference:
 `2d000000ecffffff0000000020000d002d0000000000000021001b003500000000000000
@@ -128,10 +128,12 @@ not stalled, not in over-current protection.
 - **Not measured:** joint travel limits, per-finger kinematics, repeatability,
   payload at reach, current limits, supply voltage actually present, firmware
   version, unit serial.
-- **Not exercised:** any motion command (`Sys_id+0x100`), the RS485/Modbus
-  path, the camera, the optional touch sensor.
-- **Not confirmed:** the angle-sensor scaling (`data*100`) and whether the
-  position range 0–750 / 0–1080 per finger (manual §5.6.1) matches this unit.
+- **Not exercised:** the RS485/Modbus path (no USB-RS485 adapter was connected)
+  and the camera (it is not reachable over CAN). Motion on `Sys_id+0x100` and
+  the touch sensor were both exercised on 2026-12-07 — see §9.
+- **Confirmed on the unit (§9):** the angle-sensor scale (`data*100`, i.e.
+  0.01 deg/count) and the 0.1 deg position unit of mode `0x04`, including the
+  750 / 1080 end stops. Per-joint zero and backslash remain uncorrected.
 - The manual's `0x280` stream also documents motor voltage and pressure fields
   that this unit reports as zero; the exact offsets were not validated beyond
   the fields in §5.
@@ -142,3 +144,41 @@ The vendor manual is a copyrighted PDF supplied by the owner. It stays in
 `~/00_Inbox/downloads/` and is deliberately absent from this repository, which
 has no `LICENSE` and an open asset-licence review. No vendor binary, mesh,
 firmware image or capture recording is included.
+
+## 9. Motion and function test, 2026-12-07
+
+Second bench session, same unit, **12 V supply** (the manual allows 12–27 V; the
+0x180 control feedback reported a motor-stage voltage of 7160, i.e. 7.16 V, at
+that input). Frames follow §5.6. Every step cleared the error latch first, then
+commanded, then read `0x281` back. Nothing here was commanded with a payload
+attached.
+
+| Mode | Result |
+|---|---|
+| `0x04` position control | works on all four motors; position unit is **0.1 deg** (fingers 0–750, rotation 0–1080). Command +100 produced +1000 angle counts (+10.00 deg); 750 produced 7466 counts (74.66 deg); 1080 was accepted without a limit fault |
+| `0x05` hall-limit position + speed | works; position unit is **hall counts 0–1000**, not degrees. Command 50/100/300 produced hall 52/103/303. Speeds 100 and 350 were both accepted |
+| `0x06` torque mode | works; holds a position with a torque setting (100 and 800 both accepted) |
+| three-finger coordinated move | all three fingers to 300 (30 deg) and back to 0 in one sequence |
+| rotation | reached its 1080 (108 deg) end without a fault |
+| touch `0x381` | pressing a fingertip produced directions 0–359, normal force up to **20.000 N** (full scale) and proximity up to 14,103,666; at rest the pads report 0 with direction `0xFFFF` |
+
+Findings that matter for any later control work:
+
+1. **`0x04` and `0x05`/`0x06` do not share a position unit.** 0x04 takes 0.1 deg;
+   0x05/0x06 take hall counts. Mixing them changes the motion amplitude by about
+   a factor of ten.
+2. **Four `0x601` stall/overload reports** (`code 0xEE`, motor 1, type `0x08`)
+   appeared during rapid mode switching with large steps. They did **not**
+   reproduce with the same moves after the manual's 3 s pause and an error
+   clear, so they look like stiction on the first motion after a long idle, not
+   a mechanical or drive fault. The manual's own remedy (pause, clear, re-send)
+   worked.
+3. **Return hysteresis of 0.2–0.9 deg** on a 10–30 deg out-and-back. No per-joint
+   zero or backlash compensation is recorded; a repeatability figure would need
+   a dial gauge, not the internal sensor.
+4. One observation, not yet repeated: after a run in `0x05`, a single `0x04`
+   position frame did not appear to take effect. Treat a mode change as needing
+   a re-send until this is measured properly.
+5. The same pressure fields also appear in the `0x180` control feedback
+   (D24–D47), so touch data is available even when only motion frames are being
+   answered.
