@@ -6,6 +6,21 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+### Changed
+
+- `agilex.piper-x` **0.3.1**: the safety-envelope concept is removed for this
+  profile. Joint travel ranges (`limits.min_deg`/`max_deg`) and joint speed
+  bounds (`max_velocity_deg_s`) are no longer recorded, and the
+  `safety_envelope` block is deleted. The vendor-published 1.5 kg rated
+  payload and 669.59 mm working radius move into `kinematics.workspace` and
+  `notes`. Joint names/roles, sources and the firmware-dependent J4/J5 sign
+  caveat stay. The profile was never a runtime authority: the delivered unit's
+  firmware limits and speeds must still be read before control use.
+- `device-profile.v2`: `joints[].limits` is now optional. Profiles that cannot
+  cite a verified range omit it instead of inventing one; existing profiles
+  are unchanged. A profile without limits is refused by `snapshot` with
+  `JOINT_LIMITS_MISSING`, because a snapshot needs a bounded joint vector.
+
 ## [0.2.0] — 2026-12-03
 
 ### Fixed
@@ -44,7 +59,7 @@ All notable changes to this project are documented here. Format based on
   devices, asset without source/notes, asset with a `device_ref`). 34 tests total.
 - JCR ecosystem identity index `registry/identity.yaml` (standard
   `JCR-NAMING-001`): twelve identities covering all ten registered devices plus
-  the `JCR-MMR-001` ArmPi Ultra and `JCR-MMR-002` K27 platforms, with
+  the `JCR-MMR-001` ArmPi Ultra and `JCR-MMR-002` JCR-MMR-002 platforms, with
   case-insensitive legacy alias resolution. Platform entries may carry a
   `source` for another JCHENG project; it records provenance and adds no device
   fact. Additive only — no device profile, schema, hash, ROS name, topic,

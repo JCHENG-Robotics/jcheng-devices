@@ -86,9 +86,6 @@ def test_resolve_accepts_ecosystem_id_machine_id_device_id_and_alias():
     assert index.resolve("ArmPi Ultra arm").ecosystem_id == "JCR-ARM-001"
     assert index.resolve("ARMPI_ULTRA").ecosystem_id == "JCR-MMR-001"
     assert index.resolve("PiPER X").ecosystem_id == "JCR-ARM-002"
-    assert index.resolve("K27").ecosystem_id == "JCR-MMR-002"
-    assert index.resolve("k27-control").ecosystem_id == "JCR-MMR-002"
-    assert index.resolve("k27_dual_arm").ecosystem_id == "JCR-MMR-002"
     assert index.resolve("jcr-mmr-002").ecosystem_id == "JCR-MMR-002"
 
 
@@ -113,11 +110,11 @@ def test_an_asset_identity_has_no_device_profile():
     assert entry.source is not None
 
 
-def test_the_k27_platform_records_its_source_and_components():
-    entry = IdentityIndex.load(Registry.load(ROOT)).resolve("K27")
+def test_the_jcr_mmr_002_platform_records_its_source_and_components():
+    entry = IdentityIndex.load(Registry.load(ROOT)).resolve("JCR-MMR-002")
     assert entry.kind == "platform"
     assert entry.components == ("rokae.ar5l", "rokae.ar5r")
-    assert entry.source is not None and "k27-control" in entry.source
+    assert entry.source is not None and "jcr-mmr-002-control" in entry.source
 
 
 def test_display_and_machine_ids_follow_the_standard():

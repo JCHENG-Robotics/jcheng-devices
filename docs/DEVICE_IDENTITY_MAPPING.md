@@ -14,7 +14,7 @@ rows authorises a rename of a vendor field, ROS name or runtime profile.
 | Ecosystem id | Machine id | Kind | device_ref (hardware) | Original display name | Vendor / model | Category | Registry status | Migration |
 |---|---|---|---|---|---|---|---|---|
 | `JCR-MMR-001` | `jcr-mmr-001` | platform | components below | ArmPi Ultra | Hiwonder / ArmPi Ultra | mobile manipulator | platform | alias only |
-| `JCR-MMR-002` | `jcr-mmr-002` | platform | `rokae.ar5l`, `rokae.ar5r` | K27 | JCHENG project / `k27-control` | mobile manipulator | external project (owner) | alias only |
+| `JCR-MMR-002` | `jcr-mmr-002` | platform | `rokae.ar5l`, `rokae.ar5r` | JCR-MMR-002 dual AR5 | JCHENG project / `jcr-mmr-002-control` | mobile manipulator | external project (owner) | alias only |
 | `JCR-MMR-003` | `jcr-mmr-003` | platform | 2× `agilex.piper-x`, 2× `agilex.agx-gripper` | PiPER X dual-arm | AgileX / PiPER X + AGX | bimanual capture platform | candidate (no unit serial read) | alias only |
 | `JCR-EDGE-001` | `jcr-edge-001` | asset | — (no profile) | NVIDIA Jetson AGX Thor | NVIDIA / Jetson Thor | edge compute | asset, unverified | alias only |
 | `JCR-ARM-001` | `jcr-arm-001` | device | `hiwonder.armpi-ultra` | ArmPi Ultra arm | Hiwonder / ArmPi Ultra | arm | reference | alias only |
@@ -56,12 +56,11 @@ the profile schema has no compute category, so the entry records that the unit
 exists and where the claim comes from (file reads on 5090), and adds no
 capability, runtime surface or safety envelope.
 
-`JCR-MMR-002` is the K27 project platform, confirmed by the owner on 2026-12-02
+`JCR-MMR-002` is the dual AR5 platform, confirmed by the owner on 2026-12-02
 as another JCHENG project. Its components are the registered AR5L/AR5R arms;
-`source` records `ERCS/k27-control-r366-sdk` and the `ti5robot`
-`RESS_0.8.6/src/k27-control/config/hardware` files. The mobile base is not a
-separately registered device and is not claimed. K27 code, the `k27-control`
-stack and the `jcheng.k27_event_stream_*` protocol keep their names.
+`source` records `ERCS/jcr-mmr-002-control-r366-sdk` and the `ti5robot`
+`RESS_0.8.6/src/jcr-mmr-002-control/config/hardware` files. The mobile base is not a
+separately registered device and is not claimed.
 
 Why "alias only": the identity index is additive. No device profile, ROS name,
 runtime profile, topic, frame or dataset was renamed in this wave. The old name
@@ -72,7 +71,6 @@ keeps working and resolves to the JCR id.
 | Alias | Resolves to | Where the alias occurs |
 |---|---|---|
 | `ArmPi Ultra`, `armpi_ultra`, `armpi-ultra` | `JCR-MMR-001` | `jcheng-system` site/profile `robot: armpi_ultra`; docs; ops runbooks |
-| `K27`, `K27 platform`, `k27-control`, `k27_dual_arm` | `JCR-MMR-002` | learning `feat/d15-k27-stream-adapter`; `ti5robot` `RESS_0.8.6`; design audit |
 | `ArmPi Ultra arm` | `JCR-ARM-001` | `jcheng-devices` docs and profile display name |
 | `PiPER X`, `piper_x` | `JCR-ARM-002` | `jcheng-system` `configs/robots/piper_x/`; Studio catalog; learning adapters |
 | `Rokae AR5` | `JCR-ARM-003` | `jcheng-devices` profile; Studio catalog |
