@@ -51,7 +51,7 @@ identities:
       authority for a deployed unit stays in jcheng-system's per-robot
       robot-profile; this entry names the assembly, it does not define limits.
 
-  # -- platform: K27 mobile manipulator (another JCHENG project) -----------
+  # -- platform: JCR-MMR-002 dual AR5 mobile manipulator --------------------
   - ecosystem_id: JCR-MMR-002
     kind: platform
     components:
@@ -59,21 +59,15 @@ identities:
         role: left
       - device_ref: rokae.ar5r
         role: right
-    source: "ERCS/k27-control-r366-sdk; RESS_0.8.6/src/k27-control/config/hardware"
-    legacy_aliases:
-      - K27
-      - K27 platform
-      - k27-control
-      - k27_dual_arm
+    source: "ERCS/jcr-mmr-002-control-r366-sdk; RESS_0.8.6/src/jcr-mmr-002-control/config/hardware"
     notes: >
       Owner-confirmed on 2026-12-02 as a second JCHENG project, not a
-      third-party device. The K27 project's `k27-control` stack runs on the
+      third-party device. The platform's `jcr-mmr-002-control` stack runs on the
       `ti5robot` workstation and its `model.conf` / `hardware.conf` are the
       source of the AR5 dual-arm kinematic profile, so the AR5L/AR5R arms are
       listed as registered components. The mobile base is not a separately
       registered device and is not described here. This entry asserts no
-      limits, capabilities or hardware facts; K27 code and the
-      `jcheng.k27_event_stream_*` protocol keep their names.
+      limits, capabilities or hardware facts.
 
   # -- platform: PiPER X dual-arm capture/训练平台 (5090) ------------------
   - ecosystem_id: JCR-MMR-003

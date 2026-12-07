@@ -53,7 +53,7 @@ All notable changes to this project are documented here. Format based on
   devices, asset without source/notes, asset with a `device_ref`). 34 tests total.
 - JCR ecosystem identity index `registry/identity.yaml` (standard
   `JCR-NAMING-001`): twelve identities covering all ten registered devices plus
-  the `JCR-MMR-001` ArmPi Ultra and `JCR-MMR-002` K27 platforms, with
+  the `JCR-MMR-001` ArmPi Ultra and `JCR-MMR-002` JCR-MMR-002 platforms, with
   case-insensitive legacy alias resolution. Platform entries may carry a
   `source` for another JCHENG project; it records provenance and adds no device
   fact. Additive only — no device profile, schema, hash, ROS name, topic,
