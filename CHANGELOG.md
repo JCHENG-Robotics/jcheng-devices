@@ -6,6 +6,8 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+- The [device identity mapping](docs/DEVICE_IDENTITY_MAPPING.md) records JCR-EDGE-002 as an asset without a device profile. The dual-arm platform uses the canonical JCR-MMR-002 identity.
+
 ### Added
 
 - `JCR-EDGE-002`: the lab's second compute unit, hostname `ums-piper`

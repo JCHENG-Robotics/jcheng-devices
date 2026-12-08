@@ -21,6 +21,10 @@ runtime graph, commands motion or bypasses `jcheng-system`.
 > they remain candidate or planned profiles.
 > English canonical; the Chinese README is a translation.
 
+## Identity registry update (2026-12-07)
+
+The [device identity mapping](docs/DEVICE_IDENTITY_MAPPING.md) records JCR-EDGE-002 as an asset without a device profile. The dual-arm platform uses the canonical JCR-MMR-002 identity.
+
 ## Scope and boundary
 
 | Item | This repository |
