@@ -8,7 +8,7 @@ offline validator that checks identity, schema, cross-references and
 verification markers. It describes devices; it never opens one, joins a
 runtime graph, commands motion or bypasses `jcheng-system`.
 
-> Status: **Experimental** as of 2026-12-03. Version 0.2.0 (release
+> Status: **Experimental** as of 2026-12-10. Version 0.2.0 (release
 > candidate; independent release QA pending). Offline validation only: no device has been opened by this
 > repository and no profile is hardware-verified. `device-profile.v2` adds
 > protocol-aware transport/addressing, controller, node-map, safety-envelope,
@@ -16,10 +16,20 @@ runtime graph, commands motion or bypasses `jcheng-system`.
 > keeps v1 loadable. JCR identity standard **v0.2.0** (JCR-NAMING-001) adds
 > component roles, the `kind: asset` class and a required category↔profile
 > match, and registers the dual-PiPER X platform (`JCR-MMR-003`) and its AGX
-> Thor host (`JCR-EDGE-001`). PiPER X, the AGX gripper and
+> Thor host (`JCR-EDGE-001`); `JCR-EDGE-002` records the second aarch64 edge
+> unit as an asset with no device profile. PiPER X, the AGX gripper and
 > the AR5 family now carry official vendor data with `data_status: partial`;
 > they remain candidate or planned profiles.
 > English canonical; the Chinese README is a translation.
+
+## Identity registry update (2026-12-10)
+
+No identity, profile or schema changed after the 2026-12-07 sync. The dual-AR5
+platform keeps the canonical `JCR-MMR-002` identity, the dual-PiPER X capture
+platform `JCR-MMR-003`, the Thor host `JCR-EDGE-001` and the second edge unit
+`JCR-EDGE-002` (asset, unverified). The repository gate and the 168-test suite
+pass locally on the 2026-12-10 `origin/main` tree; no profile is
+hardware-verified.
 
 ## Identity registry update (2026-12-07)
 

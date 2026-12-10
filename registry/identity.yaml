@@ -203,7 +203,7 @@ identities:
 
   - ecosystem_id: JCR-EDGE-002
     kind: asset
-    source: "ums-piper 192.168.5.19 ~/ : lerobot_piper_local, piper_RLtoken, piper_config.json, run_piper_rollout.sh (read 2026-12-05)"
+    source: "ums-piper ~/ : lerobot_piper_local, piper_RLtoken, piper_config.json, run_piper_rollout.sh (read 2026-12-05)"
     legacy_aliases:
       - ums-piper
       - ums-piper-19

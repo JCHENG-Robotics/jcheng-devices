@@ -1,6 +1,6 @@
 # jcheng-devices roadmap
 
-> Status: **v0.2.0 release candidate** as of 2026-12-03. The
+> Status: **v0.2.0 release candidate** as of 2026-12-10. The
 > offline registry, schemas, validator, hashing/snapshot and compatibility
 > matching are in place, and PiPER X/AGX/AR5 carry official `partial` vendor
 > data. `device-profile.v2` is protocol-aware (transport/addressing,
@@ -8,6 +8,10 @@
 > keeps v1 loadable. JCR identity standard v0.2.0 adds component roles,
 > `kind: asset` and a required category↔profile match. No adapter, runtime or
 > hardware integration exists, and no profile is hardware-verified.
+
+## Identity registry update (2026-12-10)
+
+No identity, profile or schema changed after the 2026-12-07 sync. The repository gate and the 168-test suite pass locally on the 2026-12-10 `origin/main` tree. The registry digest, profile schemas and all `data_status` markers are unchanged; no profile is hardware-verified and no adapter or runtime integration exists.
 
 ## Identity registry update (2026-12-07)
 
