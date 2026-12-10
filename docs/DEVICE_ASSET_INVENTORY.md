@@ -82,16 +82,18 @@ the runtime profile.
 | DOF | 3 fingers, 8 DOF, 4 motors (3 finger + 1 rotation) |
 | Status | **candidate**; `data_status: partial`; read on the bench, not measured under load |
 | Device profile | `<workspace>/jcheng-devices/registry/devices/dexrobot.dexhand021s.yaml` (public; unverified) |
-| Evidence record | [evidence/20261207_dexhand021s/README.md](../evidence/20261207_dexhand021s/README.md) |
+| Evidence record | [evidence/20261207_dexhand021s/README.md](../evidence/20261207_dexhand021s/README.md); camera session [evidence/20261210_hand_camera/README.md](../evidence/20261210_hand_camera/README.md) |
 | Unit | one unit present in the lab; **serial not read**, so no `@instance` binding is claimed |
-| Host / adapter | KCAN-USB X4 (`395e:0020`, serial `KCANX4WCID001`), **CH4 → `kcan3`**; `kcan` module from KH-UCANFD Linux SDK 1.5.2 |
+| Host / adapter | KCAN-USB X4 (`395e:0020`, serial `KCANX4WCID001`), **CH4**; `kcan` module from KH-UCANFD Linux SDK 1.5.2. The channel name is not stable: CH4 is `kcan3` when the adapter is alone but `kcan4` when another adapter already owns `can0` — take it from the `renamed from canN` line in dmesg |
 | Link | CAN FD, 1 Mbit/s arbitration at 80 % / 5 Mbit/s data at 75 %, `Sys_id 0x01`; classic CAN frames are acknowledged but ignored, so the link must be FD |
 | Read path | clear error `03 A4` then auto feedback `03 23 00 00 01 14 00`; `0x281` and `0x381` then stream at about 25 Hz |
 | Benched state (2026-12-07) | board 45 °C; servos idle at 0 °/s and 0 mA; servo temps 32 / 33 / 32 / 37 °C; **touch fitted** (0..359 direction and 20.0 N peaks when a fingertip was pressed; `0xFFFF` = no contact) |
+| Benched state (2026-12-10) | board 38 °C; four servos at 0 °/s and 0 mA; temps 26 / 26 / 26 / 30–31 °C; halls 20 / 91 / 145 / 962; angle sensors 463 / 2886 / 2606 / 6493 counts (4.63 / 28.86 / 26.06 / 64.93 °); all three touch points at 0 N with direction `0xFFFF` (no contact) |
+| Camera (measured 2026-12-10) | present and enumerates as **UVC 1.00 `1e45:8022`** ("Generic USB camera", serial `200901010001`) on a USB 2.0 link, `/dev/video0`; MJPG up to 2592×1944 at **30.7 fps** measured, YUY2 only 3 fps at that size; intrinsics from 21 views, RMS 0.53 px, horizontal FOV **60.46°** / vertical 47.74° / diagonal 72.14° — so the manual's 76° is the lens' nominal diagonal, not the horizontal. Auto-exposure needs ~0.5 s (first frames near black) and the image is delivered rotated 90° |
 | Vendor source | `DexHand021 S_使用说明书.pdf` V1.6 (2026-02-24), owner-supplied, **not committed** (licence review open); product page <https://www.dex-robot.com/productionDexhand> |
 | Vendor-public facts | DC 12–27 V, 0.1 A idle / 2 A peak; 0.6 kg; 2.5 kg rated / 5 kg max grasp; position control; CAN FD or RS485 Modbus RTU 115200; angle + 5 MP vision standard, touch optional; 200 000 cycles |
-| Not measured | joint travel limits, per-finger limits, repeatability, payload at reach, supply voltage, firmware version, unit serial |
-| Not exercised | any motion command (`Sys_id+0x100`), RS485/Modbus, camera, optional touch |
+| Not measured | rotation joint travel (the rotation drive does not energise after a power cycle — open fault), commanded joint limits, payload at reach, current limit, supply voltage, unit serial |
+| Not exercised | any motion command on the hand (`Sys_id+0x100`), RS485/Modbus, optional touch (the fitted touch sensor was only read, never driven) |
 | SDK note | the vendor Python SDK (`pyzlg_dexhand`, `dexhand_sdk_python`) targets a 12-motor hand behind a ZLG ZCAN dongle and is **not** used; this repository reads the hand over SocketCAN with frames taken from the manual |
 
 The hand is deliberately not folded into any platform entry: it is not mounted on

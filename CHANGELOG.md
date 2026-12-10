@@ -8,6 +8,19 @@ All notable changes to this project are documented here. Format based on
 
 ### Changed
 
+- `dexrobot.dexhand021s` **0.2.0**: the integrated camera is now recorded. A
+  `sensor` block (rgb_camera, USB UVC) carries the measured frame rate
+  (2592×1944 MJPEG at 30.7 fps), field of view (60.46° horizontal, 72.14°
+  diagonal) and a pointer to the 21-view intrinsic calibration (RMS 0.53 px) in
+  `evidence/20261210_hand_camera/`. The profile also records that the camera is
+  a standard UVC device independent of the CAN FD link, that its first frames
+  are near black while auto-exposure settles, and that the stream is delivered
+  rotated 90°. `hardware.interfaces` drops the assumed `kcan3` name: the `kcan`
+  channel index shifts when another adapter owns `can0`. A second bench session
+  (2026-12-10) is added to `verification.notes`. `sensor.rgb_stream` is not
+  declared as a device capability because the registry binds a capability to one
+  device category and this profile is an `end_effector`. Status stays `candidate`
+  and verification stays `unverified`.
 - `agilex.piper-x` **0.3.1**: the safety-envelope concept is removed for this
   profile. Joint travel ranges (`limits.min_deg`/`max_deg`) and joint speed
   bounds (`max_velocity_deg_s`) are no longer recorded, and the

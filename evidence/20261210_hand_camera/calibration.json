@@ -1,0 +1,375 @@
+{
+  "captured_utc": "2026-12-10",
+  "device": {
+    "usb_id": "1e45:8022",
+    "usb_serial": "200901010001",
+    "driver": "uvcvideo",
+    "uvc": "1.00",
+    "node": "/dev/video0",
+    "link": "USB 2.0 high speed (480 Mbit/s)"
+  },
+  "stream": {
+    "format": "MJPG",
+    "width": 2592,
+    "height": 1944,
+    "rate_hz_measured": 30.7
+  },
+  "target": {
+    "pattern_inner_corners": [
+      11,
+      8
+    ],
+    "squares": 12,
+    "square_size_m": 0.02,
+    "note": "12x9 squares of 20 mm, i.e. 11x8 inner corners"
+  },
+  "method": "cv2.calibrateCameraExtended, CV_CALIB_FIX_K3, 21 views, 88 corners each; poses produced by driving the PiPER X arm the camera is mounted on",
+  "result": {
+    "rms_reprojection_px": 0.5288,
+    "K": [
+      [
+        2223.914,
+        0,
+        1245.561
+      ],
+      [
+        0,
+        2196.533,
+        1057.237
+      ],
+      [
+        0,
+        0,
+        1
+      ]
+    ],
+    "K_std": {
+      "fx": 17.8,
+      "fy": 7.36,
+      "cx": 3.14,
+      "cy": 28.54
+    },
+    "distortion_k1_k2_p1_p2_k3": [
+      -0.04355,
+      0.0369,
+      7e-05,
+      -0.00369,
+      0.0
+    ],
+    "fov_deg": {
+      "horizontal": 60.46,
+      "vertical": 47.74,
+      "diagonal": 72.14
+    },
+    "optimal_new_K_alpha1": {
+      "fx": 2193.03,
+      "fy": 2157.24,
+      "cx": 1234.57,
+      "cy": 1056.85
+    },
+    "corner_correction_max_px": 9.3
+  },
+  "views": [
+    {
+      "frame": "p01",
+      "rms_px": 0.577,
+      "rvec": [
+        0.6859,
+        0.0933,
+        0.0403
+      ],
+      "tvec_m": [
+        -0.0069,
+        -0.1372,
+        0.4039
+      ]
+    },
+    {
+      "frame": "p02",
+      "rms_px": 0.59,
+      "rvec": [
+        0.6893,
+        0.0691,
+        0.106
+      ],
+      "tvec_m": [
+        -0.0314,
+        -0.1427,
+        0.4023
+      ]
+    },
+    {
+      "frame": "p03",
+      "rms_px": 0.7,
+      "rvec": [
+        0.6807,
+        0.1163,
+        -0.0267
+      ],
+      "tvec_m": [
+        0.0186,
+        -0.1328,
+        0.4041
+      ]
+    },
+    {
+      "frame": "p04",
+      "rms_px": 0.593,
+      "rvec": [
+        0.6912,
+        0.0452,
+        0.1737
+      ],
+      "tvec_m": [
+        -0.0561,
+        -0.1498,
+        0.4
+      ]
+    },
+    {
+      "frame": "p05",
+      "rms_px": 0.52,
+      "rvec": [
+        0.6942,
+        0.0109,
+        0.0695
+      ],
+      "tvec_m": [
+        -0.0533,
+        -0.1435,
+        0.4002
+      ]
+    },
+    {
+      "frame": "p06",
+      "rms_px": 0.593,
+      "rvec": [
+        0.6916,
+        0.0285,
+        -0.1281
+      ],
+      "tvec_m": [
+        -0.0296,
+        -0.134,
+        0.4036
+      ]
+    },
+    {
+      "frame": "p07",
+      "rms_px": 0.639,
+      "rvec": [
+        0.6783,
+        0.1583,
+        0.2059
+      ],
+      "tvec_m": [
+        0.0168,
+        -0.136,
+        0.4031
+      ]
+    },
+    {
+      "frame": "p08",
+      "rms_px": 0.718,
+      "rvec": [
+        0.6949,
+        0.0037,
+        -0.1911
+      ],
+      "tvec_m": [
+        -0.0374,
+        -0.1317,
+        0.4033
+      ]
+    },
+    {
+      "frame": "p09",
+      "rms_px": 0.692,
+      "rvec": [
+        0.6789,
+        0.1391,
+        0.1533
+      ],
+      "tvec_m": [
+        0.0094,
+        -0.137,
+        0.4035
+      ]
+    },
+    {
+      "frame": "p10",
+      "rms_px": 0.655,
+      "rvec": [
+        0.6916,
+        0.0889,
+        -0.0923
+      ],
+      "tvec_m": [
+        -0.0074,
+        -0.1373,
+        0.4042
+      ]
+    },
+    {
+      "frame": "p11",
+      "rms_px": 0.606,
+      "rvec": [
+        0.6902,
+        0.0997,
+        0.1701
+      ],
+      "tvec_m": [
+        -0.0044,
+        -0.1421,
+        0.4021
+      ]
+    },
+    {
+      "frame": "p12",
+      "rms_px": 0.344,
+      "rvec": [
+        0.6996,
+        0.026,
+        0.3691
+      ],
+      "tvec_m": [
+        -0.074,
+        -0.1715,
+        0.3938
+      ]
+    },
+    {
+      "frame": "q01",
+      "rms_px": 0.317,
+      "rvec": [
+        0.7545,
+        0.0967,
+        0.0379
+      ],
+      "tvec_m": [
+        -0.0033,
+        -0.1609,
+        0.421
+      ]
+    },
+    {
+      "frame": "q02",
+      "rms_px": 0.371,
+      "rvec": [
+        0.6112,
+        0.0854,
+        0.0405
+      ],
+      "tvec_m": [
+        -0.0094,
+        -0.1149,
+        0.3912
+      ]
+    },
+    {
+      "frame": "q03",
+      "rms_px": 0.715,
+      "rvec": [
+        0.6247,
+        -0.0147,
+        0.0729
+      ],
+      "tvec_m": [
+        -0.0647,
+        -0.122,
+        0.382
+      ]
+    },
+    {
+      "frame": "q04",
+      "rms_px": 0.299,
+      "rvec": [
+        0.7648,
+        0.0413,
+        -0.1615
+      ],
+      "tvec_m": [
+        -0.0273,
+        -0.1599,
+        0.4213
+      ]
+    },
+    {
+      "frame": "q05",
+      "rms_px": 0.487,
+      "rvec": [
+        0.615,
+        0.0732,
+        0.1083
+      ],
+      "tvec_m": [
+        -0.0092,
+        -0.1181,
+        0.3909
+      ]
+    },
+    {
+      "frame": "q06",
+      "rms_px": 0.294,
+      "rvec": [
+        0.6974,
+        -0.0419,
+        0.0878
+      ],
+      "tvec_m": [
+        -0.082,
+        -0.1474,
+        0.3987
+      ]
+    },
+    {
+      "frame": "q07",
+      "rms_px": 0.318,
+      "rvec": [
+        0.7375,
+        -0.1242,
+        -0.023
+      ],
+      "tvec_m": [
+        -0.1309,
+        -0.147,
+        0.4052
+      ]
+    },
+    {
+      "frame": "q08",
+      "rms_px": 0.292,
+      "rvec": [
+        0.6511,
+        0.0892,
+        -0.0663
+      ],
+      "tvec_m": [
+        -0.0067,
+        -0.1256,
+        0.3994
+      ]
+    },
+    {
+      "frame": "q09",
+      "rms_px": 0.245,
+      "rvec": [
+        0.7225,
+        0.1022,
+        0.1477
+      ],
+      "tvec_m": [
+        -0.0034,
+        -0.1532,
+        0.4128
+      ]
+    }
+  ],
+  "caveats": [
+    "cy is the weakest parameter (about +-28 px) because every view came from small arm rotations at one distance band.",
+    "fx and fy differ by 1.2 %, i.e. the module is not pixel-square; both are reported rather than averaged.",
+    "Applies to 2592x1944 only. Other resolutions need K scaled by width/height ratio.",
+    "Auto-exposure needs roughly 0.5 s after opening the device; the first frames are near black (mean 10/255).",
+    "The vendor manual quotes 76 deg field of view; the measured horizontal FOV is 60.46 deg and the diagonal 72.14 deg, so 76 deg is best read as the lens' nominal diagonal figure."
+  ]
+}
