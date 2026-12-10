@@ -6,12 +6,17 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+- Documentation sync through 2026-12-10: README, roadmap and acceptance record
+  the 2026-12-10 gate and suite results. No identity, profile, schema, digest or
+  capability changed. The second edge unit's network address is no longer
+  recorded in the documentation; the hostname and asset status are unchanged.
+
 - The [device identity mapping](docs/DEVICE_IDENTITY_MAPPING.md) records JCR-EDGE-002 as an asset without a device profile. The dual-arm platform uses the canonical JCR-MMR-002 identity.
 
 ### Added
 
-- `JCR-EDGE-002`: the lab's second compute unit, hostname `ums-piper`
-  (192.168.5.19) — aarch64 Jetson on PREEMPT_RT `6.8.12-tegra`, Ubuntu 24.04.5,
+- `JCR-EDGE-002`: the lab's second compute unit, hostname `<EDGE_HOST>`
+  — aarch64 Jetson on PREEMPT_RT `6.8.12-tegra`, Ubuntu 24.04.5,
   no ROS 2; hosts the single-arm PiPER X capture and 7-D pi0.5 / RL-token stack.
   Registered as an `asset` (no compute category in the profile schema): it
   records that the unit exists and where the claim comes from (file, device-node

@@ -1,16 +1,24 @@
 # Acceptance report
 
-> Status: **pass** as of 2026-12-03 for the v0.1.0 evidence set. The v0.2.0
+> Status: **pass** as of 2026-12-10 for the v0.1.0 evidence set. The v0.2.0
 > release candidate reuses that evidence (hashing/snapshot, compatibility
 > matching, official PiPER X/AGX/AR5 data records, protocol-aware
 > `device-profile.v2`, JCR identity standard v0.2.0); independent release QA is
-> pending.
+> pending. Local gates on the 2026-12-10 `origin/main` tree: repository gate OK,
+> 168 tests pass.
 > Operator: Kewei (Jericho) Cheng. Reviewer: pending.
 > Scope: the offline registry, the profile schemas (device-profile v1/v2,
 > capability-profile v1), the validator/CLI, the
 > snapshot/compatibility layer and the repository gate. This report covers L0
 > and L1 only.
 > No motion command was sent and no device was opened.
+
+## Identity registry update (2026-12-10)
+
+No identity, profile or schema changed after the 2026-12-07 sync. The identity
+index, registry and all `data_status` markers are unchanged; the repository gate
+and the 168-test suite pass locally. No hardware-verified profile or runtime
+capability is added.
 
 ## Identity registry update (2026-12-07)
 
@@ -21,7 +29,7 @@ The [identity registry](registry/identity.yaml) changes cover a declared asset a
 | Gate | Command | Level | Result | Evidence |
 |---|---|---|---|---|
 | Contract / static | `bash scripts/check_repo_gate.sh` | L0 | pass | [evidence/20261127_scaffold/gate.txt](evidence/20261127_scaffold/gate.txt) |
-| Unit / integration (offline) | `python3 -m pytest -q tests` | L1 | pass — 168 tests (local run 2026-12-03) | `tests/` |
+| Unit / integration (offline) | `python3 -m pytest -q tests` | L1 | pass — 168 tests (local run 2026-12-10) | `tests/` |
 | Identity index validation | `jcheng-devices identity check` | L0 | pass | `registry/identity.yaml`; `tests/test_identity.py` |
 | Registry validation | `jcheng-devices validate` | L0 | pass | [evidence/20261127_scaffold/gate.txt](evidence/20261127_scaffold/gate.txt) |
 | Snapshot / compatibility | `python3 -m pytest -q tests/test_snapshot.py tests/test_compatibility.py` | L1 | pass | `tests/test_snapshot.py`, `tests/test_compatibility.py` |
