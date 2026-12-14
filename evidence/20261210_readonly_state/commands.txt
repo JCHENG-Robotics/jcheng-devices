@@ -1,0 +1,69 @@
+# Exact commands used on the Orin (2026-12-10)
+
+All commands were run from `/home/ckw/readonly_state_recorder` unless noted.
+The code was deployed with:
+
+```bash
+rsync -a --exclude '__pycache__' \
+  tools/readonly_state tools/readonly_state_recorder.py tools/readonly_state_validate.py \
+  ckw@192.168.5.31:/home/ckw/readonly_state_recorder/tools/
+```
+
+## Inspect only (no CAN socket)
+
+```bash
+python3 tools/readonly_state_recorder.py --inspect-only \
+  --piper-readonly /home/ckw/jcheng-system/ros2_ws/src/jcheng_vendor/jcheng_vendor/piper_readonly.py \
+  --request-audit /home/ckw/gateway_contact6.jsonl
+```
+
+## Gate C — 60 s live (bus idle)
+
+```bash
+b=$(cat /sys/class/net/can_follower1/statistics/tx_packets)
+python3 tools/readonly_state_recorder.py --mode live-readonly \
+  --duration-sec 60 --rate-hz 10 \
+  --can-interface can_follower1 \
+  --piper-readonly /home/ckw/jcheng-system/ros2_ws/src/jcheng_vendor/jcheng_vendor/piper_readonly.py \
+  --request-audit /home/ckw/gateway_contact6.jsonl \
+  --output-root /home/ckw/readonly_state_artifacts \
+  --code-revision 1a96e4a --worktree-dirty
+a=$(cat /sys/class/net/can_follower1/statistics/tx_packets)
+echo "tx_before=$b tx_after=$a delta=$((a-b))"
+```
+
+Observed: `tx_before=359362 tx_after=359362 delta=0`.
+
+## Gate D — 600 s live (bus idle)
+
+The run was launched detached so an SSH disconnect could not stop it:
+
+```bash
+nohup setsid /home/ckw/readonly_state_artifacts/run_gate_d.sh \
+  >/dev/null 2>&1 < /dev/null &
+```
+
+`run_gate_d.sh` records `tx_before`, starts:
+
+```bash
+python3 tools/readonly_state_recorder.py --mode live-readonly \
+  --duration-sec 600 --rate-hz 10 \
+  --can-interface can_follower1 \
+  --piper-readonly /home/ckw/jcheng-system/ros2_ws/src/jcheng_vendor/jcheng_vendor/piper_readonly.py \
+  --request-audit /home/ckw/gateway_contact6.jsonl \
+  --output-root /home/ckw/readonly_state_artifacts \
+  --run-id gate-d-20261210T015413Z \
+  --code-revision 1a96e4a --worktree-dirty
+```
+
+then records `tx_after` and the exit code in `gate_d_tx.txt`.
+
+## Gate E — offline validation
+
+```bash
+python3 tools/readonly_state_validate.py \
+  --run-dir /home/ckw/readonly_state_artifacts/<run_id> \
+  --unit-tests "26 passed; full suite 195 passed"
+```
+
+No command in this list sends a robot or gripper command.

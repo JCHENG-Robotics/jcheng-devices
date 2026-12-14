@@ -1,0 +1,291 @@
+{
+ "arm_status": {
+  "age_ms": 3.297596,
+  "error_codes": [],
+  "raw": {
+   "source": "0x2A1"
+  },
+  "reason": null,
+  "received_monotonic_ns": 226864735386614,
+  "source_id": "piper_can:can_follower1:0x2A1",
+  "source_kind": "measured_feedback",
+  "source_sequence": null,
+  "source_timestamp": null,
+  "status": "fresh",
+  "value": {
+   "arm_status": 0,
+   "arm_status_name": "normal",
+   "ctrl_mode": 2,
+   "err_code": 0,
+   "joint_comm_bits": 0,
+   "joint_limit_bits": 0,
+   "mode_feed": 1,
+   "motion_status": 0,
+   "teach_status": 2,
+   "trajectory_num": 0
+  }
+ },
+ "derived_tcp": {
+  "age_ms": null,
+  "error_codes": [],
+  "raw": {
+   "evidence": "The per-cell flange-to-fingertip offset is supplied by the caller and is not stored in a running read-only source; no TCP value is derived.",
+   "reason": "TCP_OFFSET_NOT_VERIFIED"
+  },
+  "reason": "TCP_OFFSET_NOT_VERIFIED",
+  "received_monotonic_ns": null,
+  "source_id": "piper_can:can_follower1:derived_tcp",
+  "source_kind": "derived_fk",
+  "source_sequence": null,
+  "source_timestamp": null,
+  "status": "unavailable",
+  "value": null
+ },
+ "flange_pose": {
+  "age_ms": 3.196248,
+  "error_codes": [],
+  "raw": {
+   "component_received_monotonic_ns": {
+    "0x2A2": 226864735487962,
+    "0x2A3": 226864735614590,
+    "0x2A4": 226864735735043
+   },
+   "last_interval_ms": 5.011,
+   "raw_ryrz": [
+    293,
+    -90266
+   ],
+   "raw_units": {
+    "rx_ry_rz": "0.001 deg",
+    "x_y_z": "0.001 mm"
+   },
+   "raw_xy": [
+    94427,
+    4497
+   ],
+   "raw_zrx": [
+    220708,
+    -86488
+   ],
+   "source": "0x2A2/0x2A3/0x2A4",
+   "update_count": 9
+  },
+  "reason": null,
+  "received_monotonic_ns": 226864735487962,
+  "source_id": "piper_can:can_follower1:0x2A2-0x2A4",
+  "source_kind": "sdk_reported",
+  "source_sequence": null,
+  "source_timestamp": null,
+  "status": "fresh",
+  "value": {
+   "child_frame": "flange_J6",
+   "euler_deg_xyz": [
+    -86.488,
+    0.293,
+    -90.266
+   ],
+   "orientation_source": "vendor_euler_xyz_0.001deg",
+   "orientation_xyzw": [
+    -0.48199610314699737,
+    0.48687920833581666,
+    -0.5150435765106266,
+    0.5151296024657678
+   ],
+   "position_m": [
+    0.094427,
+    0.004497,
+    0.220708
+   ],
+   "reference_frame": "base"
+  }
+ },
+ "gripper_feedback": {
+  "age_ms": 2.464573,
+  "error_codes": [],
+  "raw": {
+   "last_interval_ms": 4.999,
+   "mode_byte": 0,
+   "mode_byte_semantics": "0x00=width, 0x01=angle",
+   "raw_effort": 0,
+   "raw_effort_unit": "mN",
+   "raw_value": 700,
+   "raw_value_unit": "um",
+   "source": "0x2A8",
+   "status_code": 64,
+   "update_count": 3
+  },
+  "reason": null,
+  "received_monotonic_ns": 226864736219637,
+  "source_id": "piper_can:can_follower1:0x2A8",
+  "source_kind": "measured_feedback",
+  "source_sequence": null,
+  "source_timestamp": null,
+  "status": "fresh",
+  "value": {
+   "device_status": {
+    "driver_enable_status": true,
+    "driver_error_status": false,
+    "driver_overcurrent": false,
+    "driver_overheating": false,
+    "homing_status": false,
+    "motor_overheating": false,
+    "raw": 64,
+    "sensor_status": false,
+    "voltage_too_low": false
+   },
+   "effort_unit": "N",
+   "measured_angle_deg": null,
+   "measured_effort": 0.0,
+   "measured_position": 0.0007,
+   "mode": "width",
+   "position_unit": "m"
+  }
+ },
+ "gripper_request": {
+  "age_ms": null,
+  "error_codes": [],
+  "raw": {
+   "event_age_s": 316847.215,
+   "event_created_at": "2026-12-06T09:52:15.500719+00:00",
+   "evidence_id": "ev-7d89c13781e9",
+   "line_no": 505,
+   "operator": "operator",
+   "raw_request_key": "gripper.position_rad",
+   "raw_request_value": 0.0995,
+   "source_file": "/home/ckw/gateway_contact6.jsonl",
+   "source_sha256": "16a28fb2a6dad9f03b1c73bb71c9c8c03aaf07a0c4b815c4b28dc19353be2c9b"
+  },
+  "reason": null,
+  "received_monotonic_ns": 226864695675134,
+  "source_id": "piper_can:can_follower1:gripper_request",
+  "source_kind": "command_event",
+  "source_sequence": null,
+  "source_timestamp": {
+   "clock_domain": "utc",
+   "unit": "iso8601",
+   "value": "2026-12-06T09:52:15.500719+00:00"
+  },
+  "status": "held_event",
+  "value": {
+   "bus_verified": true,
+   "duration_s": 1.0,
+   "holder": "jericho",
+   "kind": "GRIPPER",
+   "lease_id": "lease-e0c7171d1b89",
+   "max_velocity_rad_s": 0.05,
+   "request_id": "grasp-gripper-1796550734487241914",
+   "request_semantics": "accepted_request",
+   "requested_position": 0.0995,
+   "result_outcome": "COMPLETED",
+   "unit": "m",
+   "unit_basis": "gateway key position_rad is converted as int(round(position*1e6)) to 0.001 mm stroke (piper_executor.py); piper_x profile travel 0..0.0995 m"
+  }
+ },
+ "host_monotonic_ns": 226864738683890,
+ "host_wall_time_utc_ns": 1796867582758714708,
+ "joint_angles": {
+  "age_ms": 2.841643,
+  "error_codes": [],
+  "raw": {
+   "component_received_monotonic_ns": {
+    "joint1": 226864735842567,
+    "joint2": 226864735842567,
+    "joint3": 226864735969228,
+    "joint4": 226864735969228,
+    "joint5": 226864736101137,
+    "joint6": 226864736101137
+   },
+   "frame": "vendor controller",
+   "last_interval_ms": 5.015,
+   "positions_mdeg": [
+    4510,
+    -778,
+    -1466,
+    3711,
+    4786,
+    0
+   ],
+   "source": "0x2A5/0x2A6/0x2A7",
+   "update_count": 9,
+   "vendor_zero": "vendor controller zero (not URDF zero)"
+  },
+  "reason": null,
+  "received_monotonic_ns": 226864735842567,
+  "source_id": "piper_can:can_follower1:0x2A5-0x2A7",
+  "source_kind": "measured_feedback",
+  "source_sequence": null,
+  "source_timestamp": null,
+  "status": "fresh",
+  "value": {
+   "joint_types": [
+    "revolute",
+    "revolute",
+    "revolute",
+    "revolute",
+    "revolute",
+    "revolute"
+   ],
+   "names": [
+    "joint1",
+    "joint2",
+    "joint3",
+    "joint4",
+    "joint5",
+    "joint6"
+   ],
+   "positions": [
+    0.07871434926494426,
+    -0.013578661580515884,
+    -0.025586526834236872,
+    0.06476916854150958,
+    0.08353145800044862,
+    0.0
+   ],
+   "units": [
+    "rad",
+    "rad",
+    "rad",
+    "rad",
+    "rad",
+    "rad"
+   ]
+  }
+ },
+ "quality": {
+  "all_periodic_fields_fresh": true,
+  "periodic_fields_available": [
+   "joint_angles",
+   "flange_pose",
+   "gripper_feedback"
+  ],
+  "read_error_codes": [],
+  "receive_skew_ms": 0.731675,
+  "sdk_tcp_available": false,
+  "source_time_skew_ms": null
+ },
+ "run_id": "20261210T015302.687481Z",
+ "sample_end_monotonic_ns": 226864738684210,
+ "sample_index": 0,
+ "sample_start_monotonic_ns": 226864738521068,
+ "schema_version": "1.0.0",
+ "sdk_tcp": {
+  "age_ms": null,
+  "error_codes": [],
+  "raw": {
+   "evidence": "The vendor CAN feedback reports the flange/J6 end pose only. pyAgxArm.get_tcp_pose() adds a process-local tcp_offset with no CAN readback, and no SDK process is running on the cell.",
+   "reason": "SDK_TCP_UNAVAILABLE",
+   "source_files": [
+    "pyAgxArm/protocols/can_protocol/drivers/core/arm_driver_abstract.py:325-408",
+    "agx_arm_ros/src/agx_arm_ctrl/agx_arm_ctrl/agx_arm_ctrl_single_node.py:635-657"
+   ]
+  },
+  "reason": "SDK_TCP_UNAVAILABLE",
+  "received_monotonic_ns": null,
+  "source_id": "piper_can:can_follower1:sdk_tcp",
+  "source_kind": "sdk_reported",
+  "source_sequence": null,
+  "source_timestamp": null,
+  "status": "unavailable",
+  "value": null
+ }
+}

@@ -26,3 +26,6 @@ log/
 
 # Generated validation output.
 *.digest.json
+
+# Read-only state captures (raw JSONL) stay out of Git.
+artifacts/readonly_state/

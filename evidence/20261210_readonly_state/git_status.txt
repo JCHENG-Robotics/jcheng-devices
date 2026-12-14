@@ -1,0 +1,15 @@
+ M .gitignore
+ M docs/DEVICE_ASSET_INVENTORY.md
+ M docs/PROFILE_SCHEMA.md
+ M evidence/20261128_agilex_piper_x/README.md
+ M registry/devices/agilex.piper-x.yaml
+ M src/jcheng_devices/schemas/device-profile.v2.schema.json
+ M src/jcheng_devices/snapshot.py
+ M tests/test_profiles.py
+ M tests/test_reference_devices.py
+ M tests/test_snapshot.py
+?? docs/readonly_state_recorder.md
+?? docs/readonly_state_source_inventory.md
+?? evidence/20261210_readonly_state/
+?? tests/test_readonly_state_recorder.py
+?? tools/

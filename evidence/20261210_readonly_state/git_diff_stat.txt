@@ -1,0 +1,11 @@
+ .gitignore                                         |  3 ++
+ docs/DEVICE_ASSET_INVENTORY.md                     | 12 +++--
+ docs/PROFILE_SCHEMA.md                             | 15 ++++--
+ evidence/20261128_agilex_piper_x/README.md         | 18 ++++---
+ registry/devices/agilex.piper-x.yaml               | 62 ++++++++--------------
+ .../schemas/device-profile.v2.schema.json          |  1 -
+ src/jcheng_devices/snapshot.py                     | 12 ++++-
+ tests/test_profiles.py                             |  7 +--
+ tests/test_reference_devices.py                    | 30 ++---------
+ tests/test_snapshot.py                             |  8 +++
+ 10 files changed, 82 insertions(+), 86 deletions(-)
