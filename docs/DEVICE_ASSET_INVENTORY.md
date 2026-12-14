@@ -50,7 +50,7 @@
 | Research record | `<workspace>/jcheng-research/references/manipulation/piper-x-assets.md` and `reports/` (public) |
 | Official sources | PiPER X user manual V1.1.0 <https://kb.agilex.ai/s/agx-robot-arm-products-cn-en/p/pWVjLJsYc0>; product pages <https://www.agilex.ai/products/piper-x-6-dof-robotic-arm-spherical-wrist> and <https://global.agilex.ai/products/piper-x-6-dof-robotic-arm-spherical-wrist>; CAN protocol manual <https://kb.agilex.ai/s/agx-old-archive/p/J1x3uzOt4N>; official repositories `agx_arm_urdf@680fa925` (2026-10-15), `agx_arm_ros@747d0722` (2026-11-19), `pyAgxArm@d90e234b` (2026-10-15), `piper_sdk@b847e539` (2026-10-14) |
 | Vendor-public facts | 6 DOF; 1.5 kg rated payload; 4.5 kg arm mass; 669.59 mm working radius (product page 669 mm); ±0.1 mm repeatability; DC 24 V (≤26 V; external supply ≥10 A); max ≤120 W, typical ≤40 W; CAN 2.0B at 1 Mbps, Motorola/MSB; integrated controller; IP22; −20…50 °C; 25…85 % RH; <60 dB; base 70 × 70 mm, 4 × M5; drag teaching / offline trajectory / API / host software; optional 550 g teach pendant |
-| Joint catalog | `joint1`–`joint6`; the catalog uses the per-joint intersection of the official URDF/pyAgxArm preset (±150 / 0…180 / −170…0 / ±89 / ±89 / ±170°) and the manual/product-page table (±154 / 0…195 / −175…0 / ±90 / ±90 / ±165°): **±150 / 0…180 / −170…0 / ±89 / ±89 / ±165°**; manual max speeds 180 / 195 / 180 / 225 / 225 / 225 °/s (URDF declares 5 rad/s) |
+| Joint catalog | `joint1`–`joint6`; **no travel range or speed is recorded in the profile**. Both official range claims stay in the evidence record as provenance: URDF/pyAgxArm preset (±150 / 0…180 / −170…0 / ±89 / ±89 / ±170°) vs manual/product-page table (±154 / 0…195 / −175…0 / ±90 / ±90 / ±165°); manual speeds 180 / 195 / 180 / 225 / 225 / 225 °/s vs URDF 5 rad/s are also provenance only |
 | End effector | AGX Gripper: 0–100 mm stroke, 40 N rated / 50 N max gripping force, ±0.5 mm, 500 g, DC 24 V (≤50 W), CAN, rubber faces, flange mount; URDF `gripper` prismatic 0…0.1 m plus two mimic fingers; SDK feedback force range `[0, 3] N` conflicts with the manual's 40/50 N |
 | Control / feedback | MOVE P/J/L/C position modes; MIT per-joint position+velocity+torque; CPV on supporting firmware; ROS 2 `/feedback/joint_states`, `/feedback/tcp_pose`, `/feedback/arm_status`, `/feedback/motor_status`; 200 Hz default joint/TCP feedback, 30 Hz status; `/emergency_stop` is a software stop and the arm has no brakes |
 | SDK / URDF / control adapter | pyAgxArm LGPL-3.0, agx_arm_ros MIT, agx_arm_urdf MIT, piper_sdk MIT; official stack located but **not installed or run**; no ecosystem adapter |
@@ -62,10 +62,12 @@
 
 The official PiPER X manual V1.1.0 and product page publish wider joint
 ranges than the official URDF and `pyAgxArm` limit preset. The profile records
-the per-joint intersection and keeps both source sets in the evidence record;
-it does not silently reconcile them. The manual's own text says J6 ±170° while
-its table says ±165°; the catalog keeps ±165°. Joint speeds come from the
-manual because the URDF's 5 rad/s is a model bound. No TCP value, zero offset,
+neither set and does not silently reconcile them; both remain in the evidence
+record, and the delivered unit's firmware limits are authoritative. The
+manual's own text says J6 ±170° while
+its table says ±165°. Neither joint ranges nor speeds are recorded in the
+profile; the manual publishes 180/195/180/225/225/225 °/s while the URDF
+declares 5 rad/s, and both remain provenance. No TCP value, zero offset,
 payload-at-reach curve or gripper force calibration is published, so those
 remain open. The AGX Gripper is registered as a separate optional end-effector
 profile rather than folded into the arm. Do not plan, limit-check or deploy

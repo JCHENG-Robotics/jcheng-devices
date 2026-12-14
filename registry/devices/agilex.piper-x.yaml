@@ -10,9 +10,8 @@ description: >
   ecosystem device. The facts below come from the official AgileX PiPER X user
   manual V1.1.0, the official product pages, the official CAN protocol manual
   and the official MIT/LGPL repositories at pinned commits. No PiPER X
-  hardware is present in this workspace, so no value was measured locally and
-  nothing here is a safety envelope.
-profile_version: "0.3.0"
+  hardware is present in this workspace, so no value was measured locally.
+profile_version: "0.3.1"
 vendor:
   name: AgileX
   product: PiPER X
@@ -46,14 +45,15 @@ verification:
     disagree on the joint ranges: the manual and product page publish
     J1 ±154°, J2 0…195°, J3 -175…0°, J4/J5 ±90°, J6 ±165°; the official URDF
     and the pyAgxArm limit preset declare J1 ±150°, J2 0…180°, J3 -170…0°,
-    J4/J5 ±89°, J6 ±170°. The joint catalog below records the per-joint
-    intersection, so no entry is wider than either official claim; this is a
-    registration choice, not a measurement or a safety limit. Joint speed
-    records the manual values (the URDF declares 5 rad/s for every joint).
+    J4/J5 ±89°, J6 ±170°. The profile records no joint travel range: the two
+    official claims are kept here as provenance only and neither is adopted as
+    a catalog limit. The manual publishes 180/195/180/225/225/225 °/s while the
+    URDF declares 5 rad/s for every joint; no joint speed is recorded in this
+    profile either.
     Joint directions are also unverified: pyAgxArm documents J4/J5 sign
     negations that change between firmware S-V1.8-8 and S-V1.8-9. Read the
-    delivered unit's firmware, configured limits and signs before any control
-    use. Public URDF and ROS 2 repositories are MIT; pyAgxArm is LGPL-3.0;
+    delivered unit's firmware, configured limits, speeds and signs before any
+    control use. Public URDF and ROS 2 repositories are MIT; pyAgxArm is LGPL-3.0;
     piper_sdk is MIT. No vendor file is committed.
 hardware:
   interfaces:
@@ -82,53 +82,42 @@ kinematics:
     - "per-motor enable, bus voltage/current, driver/motor temperature and fault flags (0x251-0x256; /feedback/motor_status)"
   workspace:
     description: >-
-      Vendor-published working radius 669.59 mm (manual §1.2; the product page
-      rounds to 669 mm). The reachable envelope, payload at reach and
-      collision geometry are not verified locally.
+      Vendor-published 1.5 kg rated payload and 669.59 mm working radius
+      (manual §1.2; the product page rounds the radius to 669 mm). The
+      reachable envelope, payload at reach and collision geometry are not
+      verified locally.
     verified: false
     source: "AgileX PiPER X user manual V1.1.0 §1.2, accessed 2026-11-28."
   joints:
     - name: joint1
       role: joint1
       type: revolute
-      limits: {min_deg: -150.0, max_deg: 150.0}
-      max_velocity_deg_s: 180.0
-      source: "Limit: tighter of URDF/pyAgxArm preset ±150° and manual ±154°; velocity: manual §1.2 180°/s (URDF declares 5 rad/s)."
+      source: "Name and role from the official URDF and manual; no travel range or speed is recorded in this profile. Read the delivered unit's configured limits and speeds."
       verified: false
     - name: joint2
       role: joint2
       type: revolute
-      limits: {min_deg: 0.0, max_deg: 180.0}
-      max_velocity_deg_s: 195.0
-      source: "Limit: tighter of URDF/pyAgxArm preset 0…180° and manual 0…195°; velocity: manual §1.2 195°/s (URDF declares 5 rad/s)."
+      source: "Name and role from the official URDF and manual; no travel range or speed is recorded in this profile. Read the delivered unit's configured limits and speeds."
       verified: false
     - name: joint3
       role: joint3
       type: revolute
-      limits: {min_deg: -170.0, max_deg: 0.0}
-      max_velocity_deg_s: 180.0
-      source: "Limit: tighter of URDF/pyAgxArm preset -170…0° and manual -175…0°; velocity: manual §1.2 180°/s (URDF declares 5 rad/s)."
+      source: "Name and role from the official URDF and manual; no travel range or speed is recorded in this profile. Read the delivered unit's configured limits and speeds."
       verified: false
     - name: joint4
       role: joint4
       type: revolute
-      limits: {min_deg: -89.0, max_deg: 89.0}
-      max_velocity_deg_s: 225.0
-      source: "Limit: tighter of URDF/pyAgxArm preset ±89° and manual ±90°; velocity: manual §1.2 225°/s (URDF declares 5 rad/s). J4 sign is firmware-dependent in pyAgxArm."
+      source: "Name and role from the official URDF and manual; no travel range or speed is recorded in this profile. Read the delivered unit's configured limits and speeds. J4 sign is firmware-dependent in pyAgxArm."
       verified: false
     - name: joint5
       role: joint5
       type: revolute
-      limits: {min_deg: -89.0, max_deg: 89.0}
-      max_velocity_deg_s: 225.0
-      source: "Limit: tighter of URDF/pyAgxArm preset ±89° and manual ±90°; velocity: manual §1.2 225°/s (URDF declares 5 rad/s). J5 sign is firmware-dependent in pyAgxArm."
+      source: "Name and role from the official URDF and manual; no travel range or speed is recorded in this profile. Read the delivered unit's configured limits and speeds. J5 sign is firmware-dependent in pyAgxArm."
       verified: false
     - name: joint6
       role: joint6
       type: revolute
-      limits: {min_deg: -165.0, max_deg: 165.0}
-      max_velocity_deg_s: 225.0
-      source: "Limit: tighter of URDF/pyAgxArm preset ±170° and manual ±165°; velocity: manual §1.2 225°/s (URDF declares 5 rad/s)."
+      source: "Name and role from the official URDF and manual; no travel range or speed is recorded in this profile. Read the delivered unit's configured limits and speeds."
       verified: false
 protocol:
   transport: can
@@ -141,11 +130,6 @@ controller:
   sdk: pyAgxArm
   sdk_version: "d90e234ba8e408cfa964b38aa9120b3131fc9f85"
   source: "Official pyAgxArm repository and PiPER X manual; controller is integrated in the arm base."
-  verified: false
-safety_envelope:
-  max_payload_kg: 1.5
-  workspace_radius_m: 0.66959
-  source: "Vendor-published rated payload and working radius (manual V1.1.0 section 1.2); not measured locally."
   verified: false
 capabilities:
   - arm.position_control
@@ -160,10 +144,10 @@ notes: >
   torque capability is registered. The official ROS 2 stack also exposes leader
   follower, software enable/stop and a TCP offset. The optional two-finger
   AGX Gripper is registered separately as `agilex.agx-gripper`; the teach
-  pendant is not registered. Joint ranges are the per-joint intersection of
-  the official URDF/pyAgxArm preset and the manual/product-page table; the
-  firmware's configured limits are editable and must be read from the unit.
-  Joint signs and zero offsets are unverified on hardware. No TCP value is
+  pendant is not registered. Joint travel ranges and speeds are deliberately
+  not recorded in this profile; the firmware's configured limits and speeds are
+  editable and must be read from the delivered unit. Joint signs and zero
+  offsets are also unverified on hardware. No TCP value is
   published for PiPER X; the 0.1425 m example in the official TCP document
   belongs to the standard PiPER and is not applied here. This profile is a
   registration record only: the `jcheng-system` per-robot

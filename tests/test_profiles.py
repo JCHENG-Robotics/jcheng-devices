@@ -67,9 +67,10 @@ def test_arm_profiles_have_consistent_kinematics():
         for joint in joints:
             assert joint["source"].strip(), f"{entry.id}/{joint['name']}"
             assert isinstance(joint["verified"], bool)
-            assert joint["limits"]["min_deg"] < joint["limits"]["max_deg"], (
-                f"{entry.id}/{joint['name']}"
-            )
+            if "limits" in joint:
+                assert joint["limits"]["min_deg"] < joint["limits"]["max_deg"], (
+                    f"{entry.id}/{joint['name']}"
+                )
 
 
 def test_sensor_profiles_are_sourced_and_marked():

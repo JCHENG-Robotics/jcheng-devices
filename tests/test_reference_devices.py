@@ -70,7 +70,7 @@ def test_armpi_profile_defers_runtime_authority_to_the_system_profile():
 def test_piper_profile_cites_the_official_sources():
     profile = _profile("agilex.piper-x")
     assert profile["data_status"] == "partial"
-    assert profile["profile_version"] == "0.3.0"
+    assert profile["profile_version"] == "0.3.1"
     assert "kb.agilex.ai" in profile["vendor"]["source"]
     assert "agx_arm_urdf" in profile["vendor"]["source"]
     assert any(
@@ -139,30 +139,10 @@ def test_piper_x_is_a_candidate_with_six_joints():
     kinematics = profile["kinematics"]
     assert kinematics["dof"] == 6
     assert set(kinematics["control_modes"]) == {"position", "mixed"}
-    limits = {
-        joint["name"]: (joint["limits"]["min_deg"], joint["limits"]["max_deg"])
-        for joint in kinematics["joints"]
-    }
-    assert limits == {
-        "joint1": (-150.0, 150.0),
-        "joint2": (0.0, 180.0),
-        "joint3": (-170.0, 0.0),
-        "joint4": (-89.0, 89.0),
-        "joint5": (-89.0, 89.0),
-        "joint6": (-165.0, 165.0),
-    }
-    velocities = {
-        joint["name"]: joint["max_velocity_deg_s"]
-        for joint in kinematics["joints"]
-    }
-    assert velocities == {
-        "joint1": 180.0,
-        "joint2": 195.0,
-        "joint3": 180.0,
-        "joint4": 225.0,
-        "joint5": 225.0,
-        "joint6": 225.0,
-    }
+    assert all("limits" not in joint for joint in kinematics["joints"])
+    assert all(
+        "max_velocity_deg_s" not in joint for joint in kinematics["joints"]
+    )
     assert all(joint["verified"] is False for joint in kinematics["joints"])
     notes = profile["notes"] + profile["verification"]["notes"]
     assert "\u00b1154" in notes and "\u00b1150" in notes

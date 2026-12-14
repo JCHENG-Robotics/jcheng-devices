@@ -72,10 +72,16 @@ index and not a raw pulse value.
 The v2 schema is repository-local and is selected by `schema_version: 2`.
 Mixed v1/v2 registries are supported; a v1 profile does not gain v2 blocks.
 
+`joints[].limits` is optional in v2. A profile that cannot cite a verified
+travel range omits the field rather than inventing one; `agilex.piper-x` is the
+first such profile. Its vendor payload and working radius are recorded in
+`kinematics.workspace`, not as a `safety_envelope`.
+
 ## 2. Joint convention
 
-- Joint limits are stored in **degrees** (`limits.min_deg`, `limits.max_deg`).
-  Profiles are human-maintained description data; degrees keep review readable.
+- Joint limits, when present, are stored in **degrees**
+  (`limits.min_deg`, `limits.max_deg`). Profiles are human-maintained
+  description data; degrees keep review readable.
 - Cross-repository contracts express radians. Conversion belongs to the
   adapter/contract layer, not to the profile reader.
 - Every joint carries `source` and `verified`. A value copied from another
@@ -83,8 +89,9 @@ Mixed v1/v2 registries are supported; a v1 profile does not gain v2 blocks.
 - Raw servo pulses are **not** a joint unit. The only pulse field is
   `end_effector.pulse_range`, recorded as a hardware mapping fact and never as
   an ecosystem contract.
-- `dof` must equal the number of joints; names are unique; a movable joint has
-  a non-zero range; `min_deg < max_deg`.
+- `dof` must equal the number of joints and names are unique. When `limits` are
+  present, `min_deg < max_deg` and a movable joint has a non-zero range; a
+  profile without `limits` cannot be projected into a deployment snapshot.
 
 ## 3. Capability profile
 

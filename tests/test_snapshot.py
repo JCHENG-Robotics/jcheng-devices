@@ -282,3 +282,11 @@ def test_validate_snapshot_rejects_a_missing_field(snapshot):
     del broken["content_hash"]
     codes = {issue.code for issue in validate_snapshot(broken)}
     assert "INVALID_SNAPSHOT" in codes
+
+
+def test_profile_without_joint_limits_cannot_be_snapshotted(registry):
+    with pytest.raises(SnapshotError) as excinfo:
+        build_snapshot(registry, "agilex.piper-x")
+    assert [issue.code for issue in excinfo.value.issues] == [
+        "JOINT_LIMITS_MISSING"
+    ]

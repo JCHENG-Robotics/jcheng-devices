@@ -288,7 +288,17 @@ def _snapshot_joints(profile: dict[str, Any]) -> list[dict[str, Any]]:
     for joint in joints:
         if not isinstance(joint, dict):
             continue
-        limits = joint.get("limits", {})
+        limits = joint.get("limits")
+        if not isinstance(limits, dict):
+            raise SnapshotError(
+                [
+                    Issue(
+                        "JOINT_LIMITS_MISSING",
+                        f"joint {joint.get('name', '?')} declares no limits; a "
+                        "snapshot needs a bounded joint vector",
+                    )
+                ]
+            )
         rows.append(
             {
                 "name": joint["name"],

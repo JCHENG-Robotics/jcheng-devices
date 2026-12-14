@@ -70,13 +70,15 @@ Two official source families disagree on the joint ranges.
 | `joint5` | −89.0 … 89.0 | −90 … 90 | −89.0 … 89.0 | 225 |
 | `joint6` | −170.0 … 170.0 | −165 … 165 | −165.0 … 165.0 | 225 |
 
-- The catalog records the **per-joint intersection** of the two official source
-  families, so no entry is wider than any official claim. This is a
-  registration choice, not a measurement, and it is not a safety envelope.
+- At extraction time the proposed catalog took the **per-joint intersection** of
+  the two official source families, so no entry was wider than any official
+  claim. The profile no longer records a joint travel range (0.3.1,
+  2026-12-04); this table remains as provenance only.
 - The URDF values are radians (`2.6179938`, `3.1415926`, `2.9670597`,
   `1.553343`, `2.9670597`), converted to degrees here. The URDF also declares
   `velocity="5"` rad/s (≈286.5 °/s) and `effort="100"` for every arm joint.
-  The catalog records the manual's lower speed values; `effort="100"` is model
+  The profile now records neither speed set; both remain here as provenance.
+  `effort="100"` is model
   data, not a torque authority or a safety limit.
 - The manual's own product-page text says "J6 ±170°" while its specification
   table says J6 ±165°; the table value is recorded.
@@ -229,14 +231,14 @@ rules.
 
 1. **Joint ranges:** URDF + `pyAgxArm` preset (`±150 / 0…180 / −170…0 /
    ±89 / ±89 / ±170`) disagree with the manual + product page (`±154 /
-   0…195 / −175…0 / ±90 / ±90 / ±165`). The catalog uses the per-joint
-   intersection and records both.
+   0…195 / −175…0 / ±90 / ±90 / ±165`). The profile records neither set; both
+   are kept here, and the delivered unit's firmware limits are authoritative.
 2. **J6:** the product page body text says ±170°, its table says ±165°, the
    manual table says ±165°, and the URDF/SDK say ±170°. The catalog uses
    ±165°.
 3. **Joint speed:** URDF/MoveIt declare 5 rad/s (≈286.5 °/s) for all joints;
-   the manual publishes 180/195/180/225/225/225 °/s. The catalog uses the
-   manual values.
+   the manual publishes 180/195/180/225/225/225 °/s. The profile records
+   neither; both remain here as provenance.
 4. **Mass:** URDF link masses sum to 4.316554 kg; the published arm mass is
    4.5 kg. No reconciliation is claimed.
 5. **Gripper force:** manual 40 N rated / 50 N max vs `pyAgxArm` feedback
