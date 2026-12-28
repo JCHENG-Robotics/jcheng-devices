@@ -17,6 +17,8 @@ devices:
     path: devices/agilex.piper-x.yaml
   - id: agilex.agx-gripper
     path: devices/agilex.agx-gripper.yaml
+  - id: agilex.nero
+    path: devices/agilex.nero.yaml
   - id: rokae.ar5
     path: devices/rokae.ar5.yaml
   - id: rokae.ar5l

@@ -22,6 +22,15 @@ runtime graph, commands motion or bypasses `jcheng-system`.
 > they remain candidate or planned profiles.
 > English canonical; the Chinese README is a translation.
 
+## Identity registry update (2026-12-28)
+
+`agilex.nero` (`JCR-ARM-006`), the AgileX NERO seven-axis arm, is registered as
+a candidate with `partial` vendor data. Two units were observed on the bench
+with external tools; see
+[evidence/20261228_agilex_nero/](evidence/20261228_agilex_nero/README.md). The
+profile stays `unverified`. The repository gate and the 169-test suite pass
+locally.
+
 ## Identity registry update (2026-12-10)
 
 No identity, profile or schema changed after the 2026-12-07 sync. The dual-AR5
@@ -48,9 +57,9 @@ The [device identity mapping](docs/DEVICE_IDENTITY_MAPPING.md) records JCR-EDGE-
 
 What v0.1.0 provides:
 
-- A device registry with ten profiles: the ArmPi Ultra arm, gripper and
+- A device registry with eleven profiles: the ArmPi Ultra arm, gripper and
   chassis, the front D435i camera, the planned M10 LiDAR, the PiPER X
-  candidate with its optional AGX gripper, and the AR5 family with the AR5L
+  candidate with its optional AGX gripper, the NERO candidate, and the AR5 family with the AR5L
   and AR5R units.
 - Seven device capability profiles covering arm position control and feedback,
   gripper position control, chassis velocity intent, and RGB, depth and laser
@@ -102,7 +111,7 @@ jcheng-devices/
 ├── registry/
 │   ├── registry.yaml          # explicit index
 │   ├── identity.yaml          # JCR ecosystem identity index and aliases
-│   ├── devices/               # ten device profiles
+│   ├── devices/               # eleven device profiles
 │   └── capabilities/          # seven capability profiles
 ├── src/jcheng_devices/
 │   ├── schemas/               # device-profile.v1/v2, capability-profile.v1
@@ -168,6 +177,7 @@ exits `1` on any issue and `2` when the registry cannot be read at all.
 | AR5 / AR5L / AR5R official vendor data | Extracted offline, `partial` (2026-11-28) | [evidence/20261128_rokae_ar5/](evidence/20261128_rokae_ar5/README.md) |
 | PiPER X candidate profile | Unverified on hardware | `registry/devices/agilex.piper-x.yaml`; no hardware present |
 | M10 LiDAR planned profile | Unverified | `registry/devices/lslidar.m10.yaml`; device not connected |
+| NERO candidate profile | Unverified; vendor data `partial`, two units observed on the bench (2026-12-28) | [evidence/20261228_agilex_nero/](evidence/20261228_agilex_nero/README.md) |
 | Any profile parameter measured on hardware by this repository | Unverified | No hardware session; no measurement recorded here |
 
 Full report: [ACCEPTANCE.md](ACCEPTANCE.md).

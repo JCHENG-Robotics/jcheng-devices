@@ -9,6 +9,15 @@
 > `kind: asset` and a required category↔profile match. No adapter, runtime or
 > hardware integration exists, and no profile is hardware-verified.
 
+## Identity registry update (2026-12-28)
+
+`agilex.nero` (`JCR-ARM-006`), the AgileX NERO seven-axis arm, is registered as
+a candidate with `partial` vendor data. Two units were observed on the bench
+with external tools; see
+[evidence/20261228_agilex_nero/](evidence/20261228_agilex_nero/README.md). The
+profile stays `unverified`. The repository gate and the 169-test suite pass
+locally.
+
 ## Identity registry update (2026-12-10)
 
 No identity, profile or schema changed after the 2026-12-07 sync. The repository gate and the 168-test suite pass locally on the 2026-12-10 `origin/main` tree. The registry digest, profile schemas and all `data_status` markers are unchanged; no profile is hardware-verified and no adapter or runtime integration exists.
@@ -21,7 +30,7 @@ The [device identity mapping](docs/DEVICE_IDENTITY_MAPPING.md) records JCR-EDGE-
 
 | Item | State | Evidence |
 |---|---|---|
-| Registry, ten device profiles, seven capability profiles | Complete (2026-11-27) | `registry/registry.yaml`; [evidence/20261127_scaffold/](evidence/20261127_scaffold/README.md) |
+| Registry, eleven device profiles, seven capability profiles | Complete (2026-11-27) | `registry/registry.yaml`; [evidence/20261127_scaffold/](evidence/20261127_scaffold/README.md) |
 | `device-profile.v1`/`v2` and `capability-profile.v1` schemas | Complete | `src/jcheng_devices/schemas/`; `SCHEMA_OWNERSHIP.md`; `tests/test_device_profile_v2.py` |
 | Protocol-aware `device-profile.v2` migration (R6) | Complete, offline (2026-12-02) | ArmPi Ultra, PiPER X, AR5/AR5L/AR5R and both grippers migrated; chassis/sensors remain v1; `tests/test_device_profile_v2.py` |
 | Offline validator, CLI and deterministic digest | Complete | `src/jcheng_devices/`; `tests/` |
@@ -32,6 +41,7 @@ The [device identity mapping](docs/DEVICE_IDENTITY_MAPPING.md) records JCR-EDGE-
 | ArmPi Ultra reference profiles (arm, gripper, chassis, D435i) | In progress — partially verified facts only | `registry/devices/hiwonder.*`, `registry/devices/intel.realsense-d435i.yaml` |
 | PiPER X candidate profile | Candidate — official vendor data `partial`, not hardware-verified | `registry/devices/agilex.piper-x.yaml`; [evidence/20261128_agilex_piper_x/](evidence/20261128_agilex_piper_x/README.md) |
 | AGX gripper candidate profile | Candidate — official vendor data `partial`, not hardware-verified | `registry/devices/agilex.agx-gripper.yaml`; same evidence record |
+| NERO candidate profile | Candidate — vendor data `partial`, bench-observed, not hardware-verified (2026-12-28) | `registry/devices/agilex.nero.yaml`; [evidence/20261228_agilex_nero/](evidence/20261228_agilex_nero/README.md) |
 | AR5 family and AR5L/AR5R unit profiles | Planned — official vendor data `partial`, not hardware-verified | `registry/devices/rokae.ar5*.yaml`; [evidence/20261128_rokae_ar5/](evidence/20261128_rokae_ar5/README.md) |
 | M10 LiDAR profile | Planned — device not connected | `registry/devices/lslidar.m10.yaml` |
 | URDF/Xacro, calibration, hardware and simulation assets | Planned — layout defined, nothing copied | [docs/ASSET_LAYOUT.md](docs/ASSET_LAYOUT.md); `docs/DEVICE_ASSET_INVENTORY.md` |

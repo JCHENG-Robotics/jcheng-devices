@@ -73,7 +73,7 @@ def test_the_repository_index_is_valid_and_covers_every_device():
     index = IdentityIndex.load(registry)
     assert index is not None
     assert index.ok, [issue.render() for issue in index.issues]
-    assert len(index.entries) == 15
+    assert len(index.entries) == 16
     for device_id in registry.devices:
         assert index.identity_for_device(device_id) is not None
 
@@ -86,6 +86,7 @@ def test_resolve_accepts_ecosystem_id_machine_id_device_id_and_alias():
     assert index.resolve("ArmPi Ultra arm").ecosystem_id == "JCR-ARM-001"
     assert index.resolve("ARMPI_ULTRA").ecosystem_id == "JCR-MMR-001"
     assert index.resolve("PiPER X").ecosystem_id == "JCR-ARM-002"
+    assert index.resolve("NERO").ecosystem_id == "JCR-ARM-006"
     assert index.resolve("jcr-mmr-002").ecosystem_id == "JCR-MMR-002"
 
 
@@ -181,7 +182,7 @@ def test_missing_coverage_is_rejected(tmp_path):
     )
     result = _index(root)
     coverage = [issue for issue in result.issues if issue.code == "coverage"]
-    assert len(coverage) == 9
+    assert len(coverage) == 10
 
 
 def test_an_alias_may_not_resolve_to_two_identities(tmp_path):
@@ -337,7 +338,7 @@ def test_cli_identity_check_passes():
     assert result.returncode == 0, result.stderr
     payload = json.loads(result.stdout)
     assert payload["ok"] is True
-    assert payload["identities"] == 15
+    assert payload["identities"] == 16
 
 
 def test_cli_identity_resolve_prints_the_ecosystem_id():
@@ -357,7 +358,7 @@ def test_cli_validate_reports_the_identity_count():
     assert result.returncode == 0, result.stderr
     payload = json.loads(result.stdout)
     assert payload["ok"] is True
-    assert payload["identities"] == 15
+    assert payload["identities"] == 16
 
 
 # -- component units, asset kind and category mapping ---------------------

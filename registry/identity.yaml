@@ -143,6 +143,18 @@ identities:
       - rokae/ar5r
     notes: Planned; right-arm variant profile.
 
+  - ecosystem_id: JCR-ARM-006
+    kind: device
+    device_ref: agilex.nero
+    legacy_aliases:
+      - NERO
+      - AgileX NERO
+      - agilex/nero
+    notes: >
+      Candidate 7-DoF CAN arm. Two units were read and moved on the bench on
+      2026-12-28 (evidence/20261228_agilex_nero); both share this model
+      identity. No unit serial was read, so no deployment binding is claimed.
+
   # -- end effectors ------------------------------------------------------
   - ecosystem_id: JCR-EE-001
     kind: device

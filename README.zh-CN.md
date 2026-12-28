@@ -18,6 +18,13 @@
 > （`data_status: partial`），但仍属候选或规划描述。
 > 本文为英文主文档的中文对照；如有歧义，以英文版为准。
 
+## 身份登记更新（2026-12-28）
+
+登记松灵 NERO 七轴机械臂 `agilex.nero`（`JCR-ARM-006`），状态为候选，厂商数据为
+`partial`。两台实物已用外部工具做过台架观察，见
+[evidence/20261228_agilex_nero/](evidence/20261228_agilex_nero/README.md)；描述文件
+仍为 `unverified`。仓库门禁与 169 项测试在本地通过。
+
 ## 身份登记更新（2026-12-10）
 
 2026-12-07 同步之后身份、描述文件与 Schema 均未变化。双 AR5 平台保持正式标识
@@ -42,8 +49,8 @@
 
 v0.1.0 提供：
 
-- 设备注册表与十个描述文件：ArmPi Ultra 机械臂、夹爪、底盘、前置 D435i
-  相机、规划中的 M10 激光雷达、候选设备 PiPER X 及其可选 AGX 夹爪，以及
+- 设备注册表与十一个描述文件：ArmPi Ultra 机械臂、夹爪、底盘、前置 D435i
+  相机、规划中的 M10 激光雷达、候选设备 PiPER X 及其可选 AGX 夹爪、候选设备 NERO，以及
   AR5 系列与 AR5L/AR5R 两个单元。
 - 七个设备能力描述：机械臂位置控制与反馈、夹爪位置控制、底盘速度意图，以及
   RGB、深度与激光扫描数据流。
@@ -87,7 +94,7 @@ jcheng-devices/
 ├── registry/
 │   ├── registry.yaml          # 显式索引
 │   ├── identity.yaml          # JCR 生态身份索引与别名
-│   ├── devices/               # 十个设备描述文件
+│   ├── devices/               # 十一个设备描述文件
 │   └── capabilities/          # 七个能力描述文件
 ├── src/jcheng_devices/
 │   ├── schemas/               # device-profile.v1/v2、capability-profile.v1

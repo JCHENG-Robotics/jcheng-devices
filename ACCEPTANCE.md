@@ -11,7 +11,18 @@
 > capability-profile v1), the validator/CLI, the
 > snapshot/compatibility layer and the repository gate. This report covers L0
 > and L1 only.
-> No motion command was sent and no device was opened.
+> This repository sent no motion command and opened no device. The NERO bench
+> session of 2026-12-28 was run with external tools and is recorded as an
+> observation, not an L5 acceptance.
+
+## Identity registry update (2026-12-28)
+
+`agilex.nero` (`JCR-ARM-006`), the AgileX NERO seven-axis arm, is registered as
+a candidate with `partial` vendor data. Two units were observed on the bench
+with external tools; see
+[evidence/20261228_agilex_nero/](evidence/20261228_agilex_nero/README.md). The
+profile stays `unverified`. The repository gate and the 169-test suite pass
+locally.
 
 ## Identity registry update (2026-12-10)
 
@@ -29,7 +40,7 @@ The [identity registry](registry/identity.yaml) changes cover a declared asset a
 | Gate | Command | Level | Result | Evidence |
 |---|---|---|---|---|
 | Contract / static | `bash scripts/check_repo_gate.sh` | L0 | pass | [evidence/20261127_scaffold/gate.txt](evidence/20261127_scaffold/gate.txt) |
-| Unit / integration (offline) | `python3 -m pytest -q tests` | L1 | pass — 168 tests (local run 2026-12-10) | `tests/` |
+| Unit / integration (offline) | `python3 -m pytest -q tests` | L1 | pass — 169 tests (local run 2026-12-28) | `tests/` |
 | Identity index validation | `jcheng-devices identity check` | L0 | pass | `registry/identity.yaml`; `tests/test_identity.py` |
 | Registry validation | `jcheng-devices validate` | L0 | pass | [evidence/20261127_scaffold/gate.txt](evidence/20261127_scaffold/gate.txt) |
 | Snapshot / compatibility | `python3 -m pytest -q tests/test_snapshot.py tests/test_compatibility.py` | L1 | pass | `tests/test_snapshot.py`, `tests/test_compatibility.py` |
@@ -43,7 +54,7 @@ The [identity registry](registry/identity.yaml) changes cover a declared asset a
 | Claim | Level | Evidence |
 |---|---|---|
 | Every registered profile loads, matches its schema and resolves its capability references | L1 | [evidence/20261127_scaffold/pytest.txt](evidence/20261127_scaffold/pytest.txt) |
-| The registry contains ten device profiles and seven capability profiles | L1 | `tests/test_registry.py`; `tests/test_profiles.py` |
+| The registry contains eleven device profiles and seven capability profiles | L1 | `tests/test_registry.py`; `tests/test_profiles.py` |
 | Duplicate identifiers, path escapes, unknown capabilities, category mismatches and inconsistent verification statements are rejected | L1 | `tests/test_registry.py` |
 | All five device categories are reserved; four are populated | L0 | `tests/test_registry.py`; `docs/DEVICE_REGISTRY.md` |
 | Code and data contain no device-opening, runtime-graph or motion tokens | L0 | `tests/test_no_hardware.py` |
@@ -67,6 +78,7 @@ The [identity registry](registry/identity.yaml) changes cover a declared asset a
 | Any device parameter measured on hardware | No L5 session; the repository never opens a device | A profile value could be copied from a stale or wrong source |
 | ArmPi Ultra payload, repeatability, absolute accuracy and workspace | Not measured by this repository | Planning may assume an envelope the arm does not have |
 | PiPER X joint limits, velocity and bus configuration | Vendor data only; no hardware or local unit | The official sources conflict on J6 range and joint speed; the profile stays `partial` |
+| NERO joint limits, zero offsets, accuracy and payload | Vendor data and controller readings only; no external measurement | The joint 2 zero convention and joint 6 upper limit conflict between sources |
 | AGX gripper stroke/force and URDF mimic | Vendor data only; no hardware | The force figures conflict (40 N/50 N versus a `[0, 3] N` scale) |
 | AR5 / AR5L / AR5R joint limits and payload at reach | Vendor URDF/product data only; no local SDK, URDF or calibration | Axis-7 ±90°/±60° and 683/700 mm radius conflicts remain open |
 | M10 range, field of view and scan rate | Device not connected | The planned envelope may not match the delivered unit |
