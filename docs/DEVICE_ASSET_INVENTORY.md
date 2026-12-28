@@ -106,7 +106,23 @@ still absent. Do not plan, limit-check or deploy either unit from these
 profiles until a physical unit is measured and `jcheng-system` records the
 runtime profile. The family profile is not a substitute for a unit.
 
-## 5. Cross-device facts
+## 5. AgileX NERO (7-DoF, candidate)
+
+| Field | Value |
+|---|---|
+| Model ID | `agilex.nero` |
+| Vendor / product | AgileX / NERO |
+| DOF | 7 |
+| Status | **candidate**; `data_status: partial`; vendor data recorded, two units observed on the bench, nothing verified |
+| Device profile | `<workspace>/jcheng-devices/registry/devices/agilex.nero.yaml` (public; unverified) |
+| System profile | none |
+| Manuals | NERO user manual V1.0.0 and product sheet (vendor PDFs, **private**; hashes in the evidence record) |
+| SDK / URDF | `pyAgxArm@d4da3973`; `agx_arm_urdf@680fa925`; neither is committed here |
+| Calibration / data | **none**; zero offsets, TCP and payload are not measured |
+| Evidence record | [evidence/20261228_agilex_nero/README.md](../evidence/20261228_agilex_nero/README.md) |
+| Verification | **Unverified**; the joint 2 zero convention, joint 6 upper limit and operating temperature conflict between vendor sources |
+
+## 6. Cross-device facts
 
 | Attribute | ArmPi Ultra | PiPER X | AR5 |
 |---|---|---|---|
@@ -117,7 +133,7 @@ runtime profile. The family profile is not a substitute for a unit.
 | Public assets committed | declarative profiles only | declarative profiles with official manual/repo facts; no vendor file copied | declarative profiles with official stack facts; no vendor file copied |
 | Private assets | vendor tree, manuals, calibration | external cache, vendor repos | none found |
 
-## 6. Non-goals
+## 7. Non-goals
 
 - No new runtime adapter for PiPER X or AR5 in this sprint.
 - No copying vendor SDK/URDF/mesh/manual into a public repo.

@@ -1,0 +1,162 @@
+schema_version: 2
+kind: device-profile
+id: agilex.nero
+display_name: AgileX NERO
+category: arm
+status: candidate
+data_status: partial
+description: >
+  Seven-axis lightweight arm under evaluation. The facts below come from the
+  AgileX NERO user manual V1.0.0, the product sheet, and the official URDF and
+  SDK repositories at pinned commits. Two units were also read and moved at low
+  speed on the bench on 2026-12-28; that session is recorded as an
+  observation and verifies no limit, accuracy or safety value.
+profile_version: "0.1.0"
+vendor:
+  name: AgileX
+  product: NERO
+  url: "https://github.com/agilexrobotics/pyAgxArm"
+  source: >-
+    AgileX NERO user manual V1.0.0 (zh-Hans, 2025-12-18) and the NERO product
+    sheet (zh-Hans), both read from vendor PDF files that are not committed;
+    agx_arm_urdf@680fa925cd00db7e2628563d2edc5540963045de and
+    pyAgxArm@d4da3973ccbcb7dfb57b24cd136607e547a11b05, read on 2026-12-28.
+  verification: unverified
+verification:
+  status: unverified
+  evidence:
+    - "evidence/20261228_agilex_nero/README.md"
+    - "https://github.com/agilexrobotics/agx_arm_urdf/tree/680fa925cd00db7e2628563d2edc5540963045de/nero"
+    - "https://github.com/agilexrobotics/pyAgxArm/tree/d4da3973ccbcb7dfb57b24cd136607e547a11b05"
+  date: "2026-12-28"
+  notes: >
+    The joint catalog is the per-joint intersection of the sources that share
+    one zero convention; it is a registration choice, not a measurement or a
+    safety limit. Joint 2 is the exception: the manual and product sheet
+    publish -15…190°, while the URDF, the SDK preset and both controllers use
+    about ±100° around the upright pose, so the vendor table is recorded but
+    not intersected. The offset between the two conventions is not documented.
+    Read on two units: firmware 1.21 and identical configured limits
+    (±155, ±100, ±158, -58…123, ±158, -42…55, ±90°). Resting folded, both
+    units report joint 2, 4 and 7 slightly outside those limits (about -100.8,
+    125.9 and 97.2°). At the commanded zero pose both arms looked upright in
+    photographs, which cannot resolve 1–2°. Not measured: zero offsets,
+    repeatability, payload, reach, speed and stopping behaviour. Unit serials
+    were not read. No vendor file is committed.
+hardware:
+  interfaces:
+    - "CAN 2.0B, 1 Mbps (1000K), Motorola/MSB byte order (manual §10)"
+    - "USB-to-CAN adapter included as an official accessory (manual §1.1)"
+    - "Ethernet and Wi-Fi host interface; the manual also lists HTTP/TCP (manual §1.2, §4)"
+    - "DC 24 V supply; do not exceed 25 V; external supply ≥10 A (manual §1.2)"
+    - "End-effector XT30 2+2 port: 24 V, 2 A max, CAN; AgileX devices only (manual §2.1.2)"
+  bus: "CAN 2.0B, 1 Mbps"
+  power: "DC 24 V; max ≤150 W, typical ≤60 W (vendor-published)"
+  notes: >
+    Controller is integrated in the arm. Operating range is -20…50 °C in the
+    manual but 0…50 °C on the product sheet; 25…85 % RH non-condensing, noise
+    <60 dB. Base mounting is 70 mm × 70 mm, 4 × M5; tabletop, side and inverted
+    mounting are published. The SDK documents that a raised arm drops at once
+    when its joints are disabled, and that the software stop lowers it with
+    damping.
+kinematics:
+  dof: 7
+  control_modes:
+    - position
+    - velocity
+    - mixed
+  feedback:
+    - "joint position (200 Hz observed on two units)"
+    - "flange pose (50 Hz observed on two units)"
+    - "control mode, arm status, motion status and per-joint limit/communication flags"
+    - "per-motor current, enable state, bus voltage, motor temperature and fault flags"
+  workspace:
+    description: >-
+      Vendor-published working radius 580 mm (manual §1.2 and product sheet).
+      The reachable envelope, payload at reach and collision geometry are not
+      verified locally.
+    verified: false
+    source: "AgileX NERO user manual V1.0.0 §1.2, read 2026-12-28."
+  joints:
+    - name: joint1
+      role: joint1
+      type: revolute
+      limits: {min_deg: -155.0, max_deg: 155.0}
+      max_velocity_deg_s: 180.0
+      source: "Limit: URDF ±2.70526 rad, SDK preset and controller ±155°; manual ±157°. Velocity: manual 180°/s, controller 179.9°/s (URDF declares 5 rad/s)."
+      verified: false
+    - name: joint2
+      role: joint2
+      type: revolute
+      limits: {min_deg: -99.6, max_deg: 99.6}
+      max_velocity_deg_s: 180.0
+      source: "Limit: tighter of URDF ±1.74 rad (99.69°, rounded inward) and SDK preset/controller ±100°; the manual's -15…190° uses another zero and is not intersected. Velocity: manual 180°/s, controller 179.9°/s (URDF declares 5 rad/s)."
+      verified: false
+    - name: joint3
+      role: joint3
+      type: revolute
+      limits: {min_deg: -157.5, max_deg: 157.5}
+      max_velocity_deg_s: 180.0
+      source: "Limit: tighter of URDF ±2.75 rad (157.56°, rounded inward), SDK preset/controller ±158° and manual ±160°. Velocity: manual 180°/s, controller 179.9°/s (URDF declares 5 rad/s)."
+      verified: false
+    - name: joint4
+      role: joint4
+      type: revolute
+      limits: {min_deg: -57.8, max_deg: 122.6}
+      max_velocity_deg_s: 180.0
+      source: "Limit: tighter of URDF -1.01…2.14 rad (-57.87…122.61°, rounded inward), SDK preset/controller -58…123° and manual -60…125°. Velocity: controller 179.9°/s; the manual publishes 225°/s (URDF declares 5 rad/s)."
+      verified: false
+    - name: joint5
+      role: joint5
+      type: revolute
+      limits: {min_deg: -157.5, max_deg: 157.5}
+      max_velocity_deg_s: 225.0
+      source: "Limit: tighter of URDF ±2.75 rad (157.56°, rounded inward), SDK preset/controller ±158° and manual ±160°. Velocity: manual 225°/s, controller 224.6°/s (URDF declares 5 rad/s)."
+      verified: false
+    - name: joint6
+      role: joint6
+      type: revolute
+      limits: {min_deg: -42.0, max_deg: 50.0}
+      max_velocity_deg_s: 225.0
+      source: "Limit: tighter of URDF and one SDK preset -42…50°, controller and the other SDK preset -42…55°, and manual -43…58°. Velocity: manual 225°/s, controller 224.6°/s (URDF declares 5 rad/s)."
+      verified: false
+    - name: joint7
+      role: joint7
+      type: revolute
+      limits: {min_deg: -90.0, max_deg: 90.0}
+      max_velocity_deg_s: 225.0
+      source: "Limit: URDF, SDK preset, controller and manual agree on ±90°. Velocity: manual 225°/s, controller 224.6°/s (URDF declares 5 rad/s)."
+      verified: false
+protocol:
+  transport: can
+  addressing: joint_index
+  bitrate_bps: 1000000
+  source: "NERO manual V1.0.0 section 10; 1 Mbps also used to read two units on 2026-12-28."
+  verified: false
+controller:
+  kind: integrated
+  sdk: pyAgxArm
+  sdk_version: "d4da3973ccbcb7dfb57b24cd136607e547a11b05"
+  source: "NERO manual V1.0.0 section 9 and the official pyAgxArm repository."
+  verified: false
+safety_envelope:
+  max_payload_kg: 3.0
+  workspace_radius_m: 0.58
+  source: "Vendor-published rated payload and working radius (manual V1.0.0 section 1.2); not measured locally."
+  verified: false
+capabilities:
+  - arm.position_control
+  - arm.joint_feedback
+notes: >
+  Official facts: 7 DOF, 3 kg rated payload, 4.8 kg arm mass, ±0.1 mm
+  repeatability, 580 mm working radius, integrated controller, DC 24 V and CAN
+  2.0B at 1 Mbps. The SDK exposes MOVE P/J/L/C, the JS joint stream, MIT per
+  joint (`mixed` here) and CPV velocity control on firmware 1.12 or newer; no
+  velocity or torque capability is registered. SDK behaviour depends on the
+  firmware, so select the driver profile from the version the unit reports.
+  Joint zeroing overwrites the stored zero and has not been exercised. The
+  bench units carried the gripper registered as `agilex.agx-gripper`; that
+  profile still describes the PiPER X attachment only. This profile is a
+  registration record: the `jcheng-system` per-robot `robot-profile.v1` remains
+  the runtime authority, and none exists for NERO. Do not plan, limit-check or
+  deploy from this profile until a physical unit is measured.

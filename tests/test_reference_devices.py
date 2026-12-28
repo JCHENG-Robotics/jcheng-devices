@@ -3,7 +3,7 @@
 These tests pin the facts that were actually read from the workspace and from
 the cited official device sources. They do not upgrade any verification
 status: the ArmPi Ultra profile remains partially verified and the PiPER X,
-AGX Gripper, AR5 family and AR5L/AR5R profiles remain unverified.
+NERO, AGX Gripper, AR5 family and AR5L/AR5R profiles remain unverified.
 """
 
 from __future__ import annotations
@@ -168,6 +168,36 @@ def test_piper_x_is_a_candidate_with_six_joints():
     assert "\u00b1154" in notes and "\u00b1150" in notes
     assert "S-V1.8-9" in notes
     assert "669.59" in kinematics["workspace"]["description"]
+
+
+def test_nero_is_an_unverified_candidate_with_seven_joints():
+    profile = _profile("agilex.nero")
+    assert profile["category"] == "arm"
+    assert profile["status"] == "candidate"
+    assert profile["data_status"] == "partial"
+    assert profile["verification"]["status"] == "unverified"
+    kinematics = profile["kinematics"]
+    assert kinematics["dof"] == 7
+    limits = {
+        joint["name"]: (joint["limits"]["min_deg"], joint["limits"]["max_deg"])
+        for joint in kinematics["joints"]
+    }
+    assert limits == {
+        "joint1": (-155.0, 155.0),
+        "joint2": (-99.6, 99.6),
+        "joint3": (-157.5, 157.5),
+        "joint4": (-57.8, 122.6),
+        "joint5": (-157.5, 157.5),
+        "joint6": (-42.0, 50.0),
+        "joint7": (-90.0, 90.0),
+    }
+    assert [joint["max_velocity_deg_s"] for joint in kinematics["joints"]] == [
+        180.0, 180.0, 180.0, 180.0, 225.0, 225.0, 225.0,
+    ]
+    assert all(joint["verified"] is False for joint in kinematics["joints"])
+    # The manual's joint 2 range uses another zero and must stay visible.
+    assert "-15" in profile["verification"]["notes"]
+    assert (ROOT / profile["verification"]["evidence"][0]).is_file()
 
 
 def test_piper_x_gripper_is_a_separate_end_effector():

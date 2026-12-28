@@ -6,6 +6,17 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+### Added
+
+- `agilex.nero` (`JCR-ARM-006`): candidate profile for the AgileX NERO
+  seven-axis arm, `data_status: partial`. Values come from the vendor manual
+  V1.0.0, the product sheet, and `agx_arm_urdf` / `pyAgxArm` at pinned
+  commits; source conflicts stay visible. A bench session on two units is
+  recorded in
+  [evidence/20261228_agilex_nero/](evidence/20261228_agilex_nero/README.md) as
+  an observation. The profile stays `unverified`, and no schema or capability
+  changed.
+
 - Documentation sync through 2026-12-10: README, roadmap and acceptance record
   the 2026-12-10 gate and suite results. No identity, profile, schema, digest or
   capability changed. The second edge unit's network address is no longer
