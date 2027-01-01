@@ -177,5 +177,5 @@ bash scripts/check_repo_gate.sh
 
 ## 许可
 
-许可证与版权审查进行中；本仓库没有 `LICENSE` 文件。
-详见 [LICENSE-REVIEW.md](LICENSE-REVIEW.md)。
+MIT，见 [LICENSE](LICENSE)。第三方依赖保留各自的许可证，清单见
+[LICENSE-REVIEW.md](LICENSE-REVIEW.md)。
