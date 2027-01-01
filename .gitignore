@@ -26,3 +26,6 @@ log/
 
 # Generated validation output.
 *.digest.json
+
+# Local read-only captures; recordings stay outside the repository.
+/artifacts/

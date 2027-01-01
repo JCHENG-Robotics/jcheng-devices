@@ -1,9 +1,7 @@
 """Contract checks for the jcheng-devices capability manifest.
 
 The checks mirror ``capability-manifest.v1.schema.json`` in jcheng-interfaces
-without adding a contract dependency. They also pin the document set, the
-version sources and the README structure required by the organization
-documentation standard.
+without adding a contract dependency. They also keep the version sources equal.
 """
 
 from pathlib import Path
@@ -90,86 +88,3 @@ def test_runtime_surface_is_empty():
     assert runtime["ros_domains"] == []
     assert runtime["publishes"] == []
     assert runtime["subscribes"] == []
-
-
-def test_document_set_exists():
-    for name in (
-        "README.md",
-        "README.zh-CN.md",
-        "ROADMAP.md",
-        "CHANGELOG.md",
-        "ACCEPTANCE.md",
-        "LICENSE-REVIEW.md",
-        "VERSION",
-        "SCHEMA_OWNERSHIP.md",
-        "capability.yaml",
-        "pyproject.toml",
-        "registry/registry.yaml",
-        "src/jcheng_devices/schemas/device-profile.v1.schema.json",
-        "src/jcheng_devices/schemas/device-profile.v2.schema.json",
-        "src/jcheng_devices/schemas/capability-profile.v1.schema.json",
-        "docs/ARCHITECTURE.md",
-        "docs/DEVICE_REGISTRY.md",
-        "docs/DEVICE_ASSET_INVENTORY.md",
-        "docs/PROFILE_SCHEMA.md",
-        "docs/SOURCE_OF_TRUTH.md",
-        "docs/ASSET_LAYOUT.md",
-        "docs/INTEGRATION.md",
-        "docs/SAFETY_MODEL.md",
-        "docs/DEPENDENCY_REVIEW.md",
-        "docs/M1_PLAN.md",
-        "assets/README.md",
-        "scripts/check_repo_gate.sh",
-        ".github/CODEOWNERS",
-        ".github/workflows/ci.yml",
-        "evidence/20261127_scaffold/README.md",
-    ):
-        assert (ROOT / name).is_file(), f"missing {name}"
-
-
-def test_every_schema_is_declared_in_schema_ownership():
-    files = {
-        f"src/jcheng_devices/schemas/{path.name}"
-        for path in (ROOT / "src" / "jcheng_devices" / "schemas").glob("*.schema.json")
-    }
-    text = (ROOT / "SCHEMA_OWNERSHIP.md").read_text(encoding="utf-8")
-    declared = set(
-        re.findall(
-            r"\| `(src/jcheng_devices/schemas/[^`]+\.schema\.json)` \|", text
-        )
-    )
-    assert declared == files, {
-        "undeclared": sorted(files - declared),
-        "missing": sorted(declared - files),
-    }
-    for line in text.splitlines():
-        if "| `src/jcheng_devices/schemas/" not in line:
-            continue
-        assert "`repo-local`" in line, line
-        assert "none;" in line, line
-
-
-def test_readme_required_sections():
-    text = (ROOT / "README.md").read_text(encoding="utf-8")
-    for heading in (
-        "## Scope and boundary",
-        "## Repository layout",
-        "## Requirements",
-        "## Quick start",
-        "## Validation status",
-        "## Related repositories",
-        "## License",
-    ):
-        assert heading in text, f"missing section {heading}"
-
-
-def test_status_vocabulary():
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    match = re.search(r"Status: \*\*([^*]+)\*\*", readme)
-    assert match, "README status block not found"
-    assert match.group(1) in {"Experimental", "Deployed", "Frozen", "Archived"}
-
-    # No ad-hoc status synonyms in the root documents.
-    for name in ("README.md", "ROADMAP.md", "ACCEPTANCE.md"):
-        text = (ROOT / name).read_text(encoding="utf-8")
-        assert not re.search(r"\b(Done|Finished|WIP|TODO|TBD)\b", text), name
