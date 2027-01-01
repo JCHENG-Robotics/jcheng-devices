@@ -8,6 +8,8 @@ offline validator that checks identity, schema, cross-references and
 verification markers. It describes devices; it never opens one, joins a
 runtime graph, commands motion or bypasses `jcheng-system`.
 
+> **Current Hardware Focus (2027-01-01):** **Active**: `agilex.nero` (`JCR-ARM-006`), `agilex.piper-x` / `agilex.agx-gripper`. **Frozen**: `hiwonder.armpi-ultra*`, `rokae.ar5*`, `lslidar.m10` (kept read-only; no new profile work).
+>
 > Status: **Experimental** as of 2026-12-10. Version 0.2.0 (release
 > candidate; independent release QA pending). Offline validation only: no device has been opened by this
 > repository and no profile is hardware-verified. `device-profile.v2` adds
