@@ -114,7 +114,7 @@ jcheng-devices/
 ## 依赖
 
 - Python 3.10 或更高版本（宿主工具链在 3.12 上验证）。
-- `PyYAML==6.0.2` 与 `jsonschema==4.26.0`；测试使用 `pytest==8.3.4`。
+- `PyYAML==6.0.2` 与 `jsonschema==4.26.0`；测试使用 `pytest==9.0.3`。
 - 不需要 ROS 发行版，不需要机器人。
 - 任何环节都不使用硬件访问。
 

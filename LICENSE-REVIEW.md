@@ -11,7 +11,7 @@
 | `LICENSE` file | MIT, `Copyright (c) 2026 Kewei (Jericho) Cheng` |
 | Code in v0.1.0 | offline Python package, JSON Schemas, YAML profiles, shell gate and tests; no runtime node |
 | Runtime dependencies | `PyYAML==6.0.2`, `jsonschema==4.26.0` and its transitive packages |
-| Test dependencies | `pytest==8.3.4` — CI and development only |
+| Test dependencies | `pytest==9.0.3` — CI and development only |
 | Device assets | none copied; no URDF, mesh, calibration file or vendor code |
 | Measured data | none copied; profiles cite evidence in other repositories |
 | Robot access | none |
@@ -38,7 +38,7 @@ it:
 | jsonschema-specifications (dependency) | schema validation | MIT | Low |
 | referencing (dependency) | schema validation | MIT | Low |
 | rpds-py (dependency) | schema validation | MIT | Low |
-| pytest 8.3.4 | tests only | MIT | Low |
+| pytest 9.0.3 | tests only | MIT | Low |
 | Device profile facts | YAML descriptions | derived from in-tree documentation; no vendor code copied | Review wording and attribution before v1.0 |
 | URDF/Xacro assets (future) | simulation and description | per vendor; not yet adopted | Must be reviewed before the first copy |
 | Meshes and simulation assets (future) | simulation | per vendor; not yet adopted | Binary assets stay outside the repository until reviewed |

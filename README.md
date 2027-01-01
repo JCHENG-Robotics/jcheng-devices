@@ -133,7 +133,7 @@ jcheng-devices/
 ## Requirements
 
 - Python 3.10 or newer (the host toolchain is tested on 3.12).
-- `PyYAML==6.0.2` and `jsonschema==4.26.0`; `pytest==8.3.4` for the tests.
+- `PyYAML==6.0.2` and `jsonschema==4.26.0`; `pytest==9.0.3` for the tests.
 - No ROS distribution and no robot are required.
 - No hardware access is used at any point.
 

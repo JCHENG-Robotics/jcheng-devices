@@ -23,7 +23,7 @@ serial, CAN, GPIO, camera, USB and robot-runtime modules.
 
 | Package | Pin | Role | License |
 |---|---|---|---|
-| `pytest` | 8.3.4 | unit and contract tests | MIT |
+| `pytest` | 9.0.3 | unit and contract tests | MIT |
 
 Tests run against the repository files; they do not install the package, open a
 device or start a process other than the CLI under test.

@@ -6,6 +6,11 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+### Changed
+
+- **2027-01-01 — Test dependency: `pytest` 8.3.4 → 9.0.3** (GHSA-6w46-j5rx-g56g,
+  temporary-directory handling). Tests only; no runtime change.
+
 ### Added
 
 - `agilex.nero` (`JCR-ARM-006`): candidate profile for the AgileX NERO
